@@ -1,0 +1,156 @@
+{
+  "intro": "On the evening of 29 October 1969, a student in Los Angeles tried to log in to a computer near San Francisco. The letters L and O arrived. Then the other machine crashed. From that one line, the network spread across America, then over the oceans, until it reached almost every place on Earth.",
+  "sections": [
+    {
+      "heading": "The idea: no fixed line",
+      "text": "A phone call at the time held one line open from end to end. ARPANET instead cut messages into small packets and passed them from machine to machine. Many messages could share a line, and if one connection failed, packets could go another way."
+    },
+    {
+      "heading": "From two computers to billions",
+      "text": "By 5 December 1969, ARPANET linked four sites. Other networks followed, each with its own rules. On 1 January 1983, ARPANET switched to TCP/IP, a common language that lets different networks talk to each other. The internet still runs on it. In 2026, about 6.3 billion people are online, and 2 billion are not."
+    },
+    {
+      "heading": "About the globe",
+      "text": "The globe shows how the network spread, not every line. Routes are simplified, and satellites fly closer and larger than in reality. Until the 1990s, the counter shows computers on the network. For today, it shows people online. Between known counts, the numbers are estimates."
+    }
+  ],
+  "annotations": [
+    {
+      "id": "ucla",
+      "title": "UCLA, Los Angeles",
+      "text": "The first site to be connected. The first message was sent from its SDS Sigma 7 computer."
+    },
+    {
+      "id": "sri",
+      "title": "Stanford Research Institute",
+      "text": "The second site, in Menlo Park. Its SDS 940 received the first two letters, then crashed."
+    },
+    {
+      "id": "imp",
+      "title": "IMP, the first router",
+      "text": "Every site had an Interface Message Processor, a rugged small computer between the site's own machine and the network. It received packets, stored them and passed them on."
+    },
+    {
+      "id": "link",
+      "title": "Leased phone line",
+      "text": "Permanent telephone lines joined the sites and carried 50,000 bits per second. At that speed, a typical phone photo today would take around ten minutes."
+    },
+    {
+      "id": "relay",
+      "title": "The satellite link to Norway",
+      "text": "In June 1973, a satellite carried the first ARPANET connection to Europe. The signal came down in Tanum, Sweden, and went on by cable to a research centre near Oslo. London followed weeks later, over a line from Norway."
+    },
+    {
+      "id": "atlantic",
+      "title": "TAT-8, the first glass cable",
+      "text": "The first fibre-optic cable across the Atlantic opened in December 1988. It carried the equivalent of 40,000 phone calls as flashes of light, about ten times as many as the copper cable before it."
+    },
+    {
+      "id": "ship",
+      "title": "Cable ship",
+      "text": "Ships lay a cable by letting it sink to the seabed behind them. Near Europe, this one splits in two. One end comes ashore in England, the other in France."
+    },
+    {
+      "id": "cables",
+      "title": "Cables on the seabed",
+      "text": "More than 1.5 million kilometres of cable are in service under the sea. That is enough to go around the Earth more than 37 times. Almost everything you load from another continent passes through one."
+    },
+    {
+      "id": "constellation",
+      "title": "Satellites in low orbit",
+      "text": "About 11,000 working Starlink satellites circle the Earth in late 2026. They bring the internet to ships, planes and remote places. Cables still carry far more data, at a fraction of the cost."
+    },
+    {
+      "id": "ucsb",
+      "title": "UC Santa Barbara",
+      "text": "The third site, connected with an IBM 360/75."
+    },
+    {
+      "id": "utah",
+      "title": "University of Utah",
+      "text": "The fourth site, with a DEC PDP-10. It had only one connection, to Stanford. Cut that, and Utah is on its own."
+    }
+  ],
+  "steps": [
+    {
+      "title": "The first message",
+      "time": "29 Oct 1969",
+      "text": "At 10:30 pm, Charley Kline types LOG at UCLA. L and O reach Stanford Research Institute (SRI), then its computer crashes. An hour later, it works."
+    },
+    {
+      "title": "Across America",
+      "time": "1969 to 1971",
+      "text": "By December, four sites in the west are connected. Then the lines reach Boston and Washington. By 1971, 23 computers are on the network."
+    },
+    {
+      "title": "A leap to Europe",
+      "time": "1973",
+      "text": "A satellite carries the network over the Atlantic. Norway is the first stop in Europe. London follows a few weeks later."
+    },
+    {
+      "title": "A cable through the ocean",
+      "time": "1988",
+      "text": "A new kind of cable crosses the Atlantic. It is made of glass, and it carries messages as flashes of light."
+    },
+    {
+      "title": "The web goes worldwide",
+      "time": "1990s",
+      "text": "The World Wide Web opens to everyone in 1991. Pages, pictures and links make the network useful to people who are not scientists. City after city joins."
+    },
+    {
+      "title": "The whole planet",
+      "time": "Today",
+      "text": "Hundreds of cables run through the oceans, and thousands of satellites fly overhead. About three in four people on Earth are online."
+    }
+  ],
+  "sources": [
+    {
+      "title": "The first ARPANET message and log, UCLA",
+      "url": "https://www.lk.cs.ucla.edu/internet_first_words.html"
+    },
+    {
+      "title": "ARPANET, Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/ARPANET"
+    },
+    {
+      "title": "ARPANET, DARPA",
+      "url": "https://www.darpa.mil/news/features/arpanet"
+    },
+    {
+      "title": "The first message transmission, Leonard Kleinrock for ICANN",
+      "url": "https://www.icann.org/en/blogs/details/the-first-message-transmission-29-10-2019-en"
+    },
+    {
+      "title": "Early sketch of ARPANET's first four nodes, Scientific American",
+      "url": "https://www.scientificamerican.com/article/early-sketch-of-arpanets-first-four-nodes/"
+    },
+    {
+      "title": "Hobbes' Internet Timeline, with computer counts, RFC 2235",
+      "url": "https://www.rfc-editor.org/rfc/rfc2235"
+    },
+    {
+      "title": "ARPANET comes to Norway, NORSAR",
+      "url": "https://norsar.no/about-us/history/arpanet"
+    },
+    {
+      "title": "European ARPANET 50th anniversary, UCL",
+      "url": "https://www.ucl.ac.uk/engineering/computer-science/about/about-peter-kirstein/european-arpanet-50th-anniversary"
+    },
+    {
+      "title": "TAT-8, IEEE Milestones",
+      "url": "https://ethw.org/Milestones:Trans-Atlantic_Telephone_Fiber-Optic_Submarine_Cable_%28TAT-8%29%2C_1988"
+    },
+    {
+      "title": "Submarine cable FAQ, TeleGeography",
+      "url": "https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions"
+    },
+    {
+      "title": "Facts and Figures 2026, ITU",
+      "url": "https://www.itu.int/hub/publication/d-ind-ict_mdd-2026-2"
+    },
+    {
+      "title": "How many Starlink satellites are there?, Aerocorner",
+      "url": "https://aerocorner.com/blog/how-many-starlink-satellites-are-there/"
+    }
+  ]
+}

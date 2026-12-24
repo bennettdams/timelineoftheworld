@@ -1,0 +1,6 @@
+[
+  { "title": "The message is split up", "text": "The sender's IMP cuts the message into packets. Each one is numbered and marked with its destination." },
+  { "title": "Packets travel on their own", "text": "Each IMP stores a packet, picks the next line and sends it on. Packets of the same message can take different routes." },
+  { "title": "The message is put together", "text": "Packets may arrive out of order. The numbers show where each one belongs." },
+  { "title": "Delivered", "text": "All packets have arrived, and the message is complete." }
+]

@@ -1,0 +1,67 @@
+[
+  {
+    "slug": "2580-bce-great-pyramid",
+    "title": "The Great Pyramid of Giza",
+    "summary": "Egyptian builders raise a tomb for King Khufu, with one chamber cut into the bedrock and two built into the pyramid above.",
+    "start": "-2580",
+    "end": "-2560",
+    "approximate": true,
+    "importance": 1,
+    "category": "culture",
+    "place": "Giza, Egypt",
+    "sceneType": "live-diagram"
+  },
+  {
+    "slug": "240-bce-size-of-the-earth",
+    "title": "The size of the Earth",
+    "summary": "Eratosthenes, a librarian in Alexandria, works out how big the whole planet is from a shadow at noon.",
+    "start": "-240",
+    "approximate": true,
+    "importance": 1,
+    "category": "science",
+    "place": "Alexandria, Egypt",
+    "sceneType": "live-diagram"
+  },
+  {
+    "slug": "49-bce-fall-of-roman-republic",
+    "title": "The fall of the Roman Republic",
+    "summary": "Caesar takes power in a civil war. Senators kill him to save the Republic, but new wars end with one man, Augustus, ruling Rome.",
+    "start": "-49",
+    "end": "-27",
+    "importance": 1,
+    "category": "politics",
+    "place": "Rome, Italy",
+    "sceneType": "living-scene"
+  },
+  {
+    "slug": "1712-steam-engine",
+    "title": "The steam engine",
+    "summary": "Thomas Newcomen's engine uses steam and air pressure to pump water out of mines.",
+    "start": "1712",
+    "importance": 1,
+    "category": "technology",
+    "place": "Near Dudley, England",
+    "sceneType": "exploded-view"
+  },
+  {
+    "slug": "1789-french-revolution",
+    "title": "The French Revolution",
+    "summary": "A financial and political crisis ends the absolute monarchy and reshapes France.",
+    "start": "1789-05-05",
+    "end": "1799-11-09",
+    "importance": 1,
+    "category": "politics",
+    "place": "Paris, France",
+    "sceneType": "living-scene"
+  },
+  {
+    "slug": "1969-internet",
+    "title": "The internet",
+    "summary": "Two computers in California exchange the first message over ARPANET, the network that grew into the internet.",
+    "start": "1969-10-29",
+    "importance": 1,
+    "category": "technology",
+    "place": "Los Angeles, USA",
+    "sceneType": "live-diagram"
+  }
+]

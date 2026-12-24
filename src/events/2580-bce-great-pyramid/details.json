@@ -1,0 +1,36 @@
+{
+  "intro": "From the original entrance to the Great Pyramid, the route to the highest chamber starts with a descent. Inside King Khufu’s tomb, two forks in the passage lead to three very different rooms.",
+  "sections": [
+    {
+      "heading": "Stone from across the Nile",
+      "text": "Builders used local limestone for the bulk of the pyramid. For the smooth outer faces, crews brought finer limestone by boat from Tura on the other side of the Nile. Almost all of that outer layer has since disappeared."
+    },
+    {
+      "heading": "The first of three",
+      "text": "Khufu’s pyramid rose 146.5 metres above the Giza plateau. His son Khafre and grandson Menkaure later built their own pyramids nearby. Khufu’s remains the largest of the three and the only one of the Seven Wonders of the ancient world still standing."
+    },
+    {
+      "heading": "Reading the cutaway",
+      "text": "The dates are estimates. The model shows the main routes from the original north entrance, with the rooms and passages enlarged for clarity. It leaves out smaller shafts and later tunnels. The moving light traces the layout, including passages that were sealed."
+    }
+  ],
+  "annotations": [
+    { "id": "casing", "title": "Limestone casing", "text": "Finely cut stones gave the pyramid four smooth faces. Switch between the exterior and the cutaway to see how thin this layer was compared with the core." },
+    { "id": "core", "title": "Limestone core", "text": "Local limestone fills most of the pyramid. Even with the passages enlarged in this model, the rooms take up only a tiny fraction of the stone mass." },
+    { "id": "lower", "title": "Subterranean chamber", "text": "The descending passage runs below the base of the pyramid. Builders cut the lowest room directly into the rock and left it unfinished." },
+    { "id": "middle", "title": "Queen’s Chamber", "text": "A level passage leads to this room under the peak. Its name is misleading. Archaeologists associate the queens of Khufu with smaller pyramids nearby." },
+    { "id": "gallery", "title": "Grand Gallery", "text": "The walls of this rising hall step inward as they climb. Each course of stone projects a little farther over the passage, narrowing the gap the roof stones have to span." },
+    { "id": "upper", "title": "King’s Chamber", "text": "The highest of the three rooms is lined with granite. Khufu’s stone sarcophagus is still inside." }
+  ],
+  "steps": [
+    { "title": "Down into the bedrock", "text": "Follow the light from the north entrance. The passage continues below the pyramid into an unfinished room carved out of the plateau." },
+    { "title": "A fork in the passage", "text": "Back at the first fork, a second passage climbs into the pyramid. Where it levels out, a corridor leads to the Queen’s Chamber." },
+    { "title": "Up the Grand Gallery", "text": "At the second fork, the ceiling soars overhead. The Grand Gallery climbs past the Queen’s Chamber to a short passage into the King’s Chamber." }
+  ],
+  "sources": [
+    { "title": "Khufu Pyramid Complex, The Giza Project at Harvard via IEEE REACH", "url": "https://reach.ieee.org/wp-content/uploads/2019/02/IEEE-REACH-Khufu-Pyramid-Complex.pdf" },
+    { "title": "The Great Pyramid, Egyptian Ministry of Tourism and Antiquities", "url": "https://egymonuments.gov.eg/en/monuments/the-great-pyramid" },
+    { "title": "Giza Plateau, Egyptian Ministry of Tourism and Antiquities", "url": "https://egymonuments.gov.eg/archaeological-sites/giza-plateau/" },
+    { "title": "Cross-section of Khufu’s pyramid, Procureur et al., Nature Communications, figure 1", "url": "https://www.nature.com/articles/s41467-023-36351-0#Fig1" }
+  ]
+}

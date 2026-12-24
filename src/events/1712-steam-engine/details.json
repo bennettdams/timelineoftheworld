@@ -1,0 +1,37 @@
+{
+  "intro": "Deep mines flood. Around 1700, water was the limit on how far down people could dig for coal and tin. Thomas Newcomen, an ironmonger from Devon, and his partner John Calley built a machine that kept pumping as long as someone fed the fire.",
+  "sections": [
+    {
+      "heading": "Steam does not do the pushing",
+      "text": "In this engine, steam is only a way to make a vacuum. It fills the cylinder, cold water turns it back into a little liquid, and almost nothing is left inside. The ordinary weight of the air above then drives the piston down. That is why it is called an atmospheric engine."
+    },
+    {
+      "heading": "Why it mattered",
+      "text": "It was the first practical machine to turn heat into steady mechanical work with a piston and cylinder. More than a hundred were built during Newcomen's lifetime, and hundreds more over the rest of the century."
+    },
+    {
+      "heading": "What came next",
+      "text": "The engine wasted most of its fuel, because the cylinder was cooled and reheated on every stroke. In 1769 James Watt patented a separate chamber for condensing the steam. The cylinder could stay hot, and fuel use roughly halved."
+    }
+  ],
+  "annotations": [
+    { "id": "boiler", "title": "Boiler", "text": "A coal fire heats water in a large closed vessel. The steam is barely above normal air pressure, so the boiler did not need to be especially strong." },
+    { "id": "steam-valve", "title": "Steam valve", "text": "Opens to let steam rise into the cylinder, then closes before the cold water comes in. On early engines a worker turned it by hand. Later the moving beam did it." },
+    { "id": "cylinder", "title": "Cylinder", "text": "Open at the top, closed at the bottom. It is shown cut open here. The 1712 engine's cylinder was over 2 metres long and about half a metre wide." },
+    { "id": "piston", "title": "Piston", "text": "A disc that moves up and down inside the cylinder. It hangs from the beam on a chain, so it can only pull. It never pushes the beam up." },
+    { "id": "water-jet", "title": "Cold water jet", "text": "Water from a raised tank sprays into the steam-filled cylinder. The steam condenses within moments and leaves a partial vacuum. This made the engine fast enough to be useful." },
+    { "id": "beam", "title": "Beam", "text": "A heavy wooden beam that rocks like a seesaw. When the piston goes down on one side, the pump rod comes up on the other." },
+    { "id": "pump-rod", "title": "Pump rod", "text": "Reaches down the mine shaft to the pump. It is heavier than the piston, so its weight pulls the piston back up after every stroke." }
+  ],
+  "steps": [
+    { "title": "Steam fills the cylinder", "text": "The heavy pump rod sinks and pulls the piston up. Steam flows in from the boiler below." },
+    { "title": "Cold water sprays in", "text": "The steam valve closes. A jet of cold water hits the steam inside the cylinder." },
+    { "title": "The steam condenses", "text": "Steam shrinks to a few drops of water. A partial vacuum is left under the piston." },
+    { "title": "Air pushes the piston down", "text": "The weight of the air above drives the piston into the vacuum. The beam tips and lifts water out of the mine." }
+  ],
+  "sources": [
+    { "title": "Newcomen atmospheric engine, Wikipedia", "url": "https://en.wikipedia.org/wiki/Newcomen_atmospheric_engine" },
+    { "title": "The Newcomen engine at 300, American Society for Engineering Education", "url": "https://peer.asee.org/22114.pdf" },
+    { "title": "Thomas Newcomen invents the first atmospheric steam pumping engine, History of Information", "url": "https://historyofinformation.com/detail.php?id=3293" }
+  ]
+}

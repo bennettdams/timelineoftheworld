@@ -1,0 +1,46 @@
+{
+  "intro": "For centuries Rome was a republic, run by elected magistrates and a Senate of leading men. In January 49 BCE Julius Caesar crossed the Rubicon with an army and started a civil war. He won it and became dictator for life. On 15 March 44 BCE, the Ides of March, a group of senators killed him to bring the Republic back. It never came back.",
+  "sections": [
+    {
+      "heading": "Why they killed him",
+      "text": "Caesar had defeated his rival Pompey and collected one honour after another: a golden chair in the Senate, a month named after him, and in early 44 BCE the title of dictator for life. In February Mark Antony offered him a crown in public. Caesar refused it, but many senators feared that Rome was about to have a king."
+    },
+    {
+      "heading": "Why it failed",
+      "text": "The killers had no plan for the day after. A compromise left them unpunished and Caesar's decisions in force. Then his friend Antony and his heir Octavian, a great-nephew aged 18, turned on them. Brutus and Cassius were defeated at Philippi in 42 BCE. Octavian beat Antony at Actium in 31 BCE, and in 27 BCE the Senate named him Augustus. Rome had its first emperor."
+    },
+    {
+      "heading": "What we don't know",
+      "text": "\"Et tu, Brute?\" is Shakespeare's line. Suetonius writes that Caesar only groaned, but adds that some reported the Greek words \"You too, my child?\". Plutarch has him shout at Casca. The accounts also disagree about who kept Antony outside. All of them were written long after the event."
+    },
+    {
+      "heading": "About this scene",
+      "text": "The hall is a reconstruction. Part of its back wall can still be seen in Rome, at Largo di Torre Argentina. The interior is lost, so the seats, door and statue are placed by us. About 100 figures stand in for a much larger Senate, and 22 for more than sixty conspirators. No source we found says what Caesar wore that morning. We dress him in purple so you can follow him."
+    }
+  ],
+  "annotations": [
+    { "id": "caesar", "title": "Julius Caesar", "text": "General, victor of the civil war and dictator for life. He was allowed to wear a laurel wreath at all times, and enjoyed that honour more than any other." },
+    { "id": "conspirators", "title": "The conspirators", "text": "More than sixty men, led by Marcus Brutus, Decimus Brutus and Cassius. Caesar had spared many of his enemies in the civil war, and Marcus Brutus was one of them." },
+    { "id": "senators", "title": "The other senators", "text": "They knew nothing of the plot. Plutarch says they were too shocked to flee or to help. When Brutus came forward to speak, they did not wait to hear him." },
+    { "id": "statue", "title": "Statue of Pompey", "text": "Pompey built this hall. He was Caesar's ally, then his enemy in the civil war, and was murdered in Egypt in 48 BCE. Caesar died at the foot of his statue." },
+    { "id": "antony", "title": "Mark Antony", "text": "Caesar's close ally, strong and loyal, was kept talking outside. Plutarch names Trebonius as the man who did it in one book, and Decimus Brutus in another." },
+    { "id": "hall", "title": "Pompey's hall", "text": "Part of Pompey's theatre complex. The Senate had used it since its old house burned down in 52 BCE. After the murder the Senate voted to wall the hall up." }
+  ],
+  "steps": [
+    { "time": "Morning", "title": "The Senate waits", "text": "The Senate meets in a hall in Pompey's theatre complex. Caesar's golden chair is empty. He is late, and more than sixty men are in a plot to kill him." },
+    { "time": "About 11 am", "title": "Caesar arrives", "text": "Bad omens nearly kept him at home, until Decimus Brutus, one of the plotters, talked him round. He carries a note that reveals the plot, unread. Antony is stopped outside." },
+    { "title": "The petition", "text": "Tillius Cimber asks Caesar to let his exiled brother return. Others crowd in, as if to support him. Then Cimber pulls the toga from Caesar's shoulder. It is the signal." },
+    { "title": "The attack", "text": "Casca stabs first, just below the throat. The others close in. Caesar is stabbed 23 times, pulls his toga over his head and falls at the foot of Pompey's statue." },
+    { "title": "The hall empties", "text": "Brutus tries to speak, but the senators flee. The killers wanted the Republic back. Instead came more civil wars, and in 27 BCE Caesar's heir became Augustus, the first emperor." }
+  ],
+  "sources": [
+    { "title": "Suetonius, The Deified Julius 75-79, Lexundria", "url": "https://lexundria.com/suet_jul/75-79/r" },
+    { "title": "Suetonius, The Deified Julius 80-89, Lexundria", "url": "https://lexundria.com/suet_jul/80-89/r" },
+    { "title": "Plutarch, Caesar 60-69, Lexundria", "url": "https://lexundria.com/plut_caes/60-69/prr" },
+    { "title": "Plutarch, Marcus Brutus, The Internet Classics Archive", "url": "http://classics.mit.edu/Plutarch/m_brutus.html" },
+    { "title": "Assassination of Julius Caesar, Wikipedia", "url": "https://en.wikipedia.org/wiki/Assassination_of_Julius_Caesar" },
+    { "title": "Caesar's civil war, Wikipedia", "url": "https://en.wikipedia.org/wiki/Caesar%27s_civil_war" },
+    { "title": "Curia of Pompey, Wikipedia", "url": "https://en.wikipedia.org/wiki/Curia_of_Pompey" },
+    { "title": "Augustus, Wikipedia", "url": "https://en.wikipedia.org/wiki/Augustus" }
+  ]
+}

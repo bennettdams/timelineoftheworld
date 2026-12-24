@@ -1,0 +1,41 @@
+{
+  "intro": "Around 240 BCE, the head of the Library of Alexandria asked how big the world is. Eratosthenes found an answer with two cities, one shadow and a little geometry. Greek thinkers already believed that the Earth was round. He worked out its size.",
+  "sections": [
+    {
+      "heading": "The same noon in two cities",
+      "text": "Syene, today’s Aswan, lies far to the south of Alexandria. At noon on the summer solstice, the sun there stood overhead and shone straight down a well. At that same moment, an upright rod in Alexandria still cast a short shadow. The sun is so far away that its light arrives in practically parallel rays, so the difference had to come from the ground."
+    },
+    {
+      "heading": "How close was he?",
+      "text": "Nobody knows for certain, because the length of his stade is disputed. Common estimates put his result between about 38,600 and 46,700 kilometres. Measured around the poles, the Earth’s circumference is 40,008 kilometres."
+    },
+    {
+      "heading": "What we do not know",
+      "text": "His own book, On the Measure of the Earth, is lost. This version comes from a simplified account by a later author, Cleomedes. Other ancient writers give the result as 252,000 stades. The method also rests on approximations: Syene is slightly north of the tropic, and about 3 degrees of longitude east of Alexandria."
+    },
+    {
+      "heading": "About the model",
+      "text": "Cities, rods and the well are hugely enlarged. In the close view the ground curves three times more than it should, because the real bend would be hard to see. The labels give the real angle. The last step shows the slice at its true width, one fiftieth of a circle."
+    }
+  ],
+  "annotations": [
+    { "id": "rod", "title": "Upright rod", "text": "A rod standing straight up is called a gnomon. The angle between the rod and the sunlight passing its tip came to about 7.2 degrees in Alexandria, one fiftieth of a circle." },
+    { "id": "well", "title": "The well at Syene", "text": "At noon on the summer solstice, sunlight was said to reach the bottom of a well here. That only happens when the sun is straight overhead." },
+    { "id": "rays", "title": "Parallel sunlight", "text": "The sun is so distant that its rays reach both cities in practically the same direction. If the two rods meet the light at different angles, the rods must be pointing in different directions." },
+    { "id": "distance", "title": "5,000 stades", "text": "The distance used for the journey between the two cities. It is often said that trained walkers paced it out. A stade was a Greek unit of length, and its exact size varied." },
+    { "id": "alexandria", "title": "Alexandria", "text": "A port on the Mediterranean and a centre of Greek learning. Eratosthenes came from Cyrene, in today’s Libya, and ran the city’s famous library." }
+  ],
+  "steps": [
+    { "title": "No shadow in Syene", "text": "It is noon on the summer solstice. The sun stands overhead and lights the bottom of a well. An upright rod casts no shadow." },
+    { "title": "A shadow in Alexandria", "text": "At the same moment, a rod in the north does cast a shadow. The sunlight meets it at an angle of about 7.2 degrees." },
+    { "title": "What if the ground were flat?", "text": "Flatten the ground and the shadow disappears, because parallel light meets both rods head-on. Bend it again and the shadow returns." },
+    { "title": "Down to the centre", "text": "Extend both rods into the Earth and they meet at its centre. The angle there is the same as the shadow angle in Alexandria." },
+    { "title": "Fifty slices make a world", "text": "At its true width, the slice is one fiftieth of a circle. Its edge is 5,000 stades long, so the whole way around is 250,000 stades." }
+  ],
+  "sources": [
+    { "title": "Eratosthenes measures the Earth, American Physical Society", "url": "https://www.aps.org/apsnews/2006/06/eratosthenes-measures-earth" },
+    { "title": "Eratosthenes of Cyrene, MacTutor, University of St Andrews", "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/" },
+    { "title": "Earth’s circumference, Wikipedia", "url": "https://en.wikipedia.org/wiki/Earth%27s_circumference" },
+    { "title": "Eratosthenes, Wikipedia", "url": "https://en.wikipedia.org/wiki/Eratosthenes" }
+  ]
+}

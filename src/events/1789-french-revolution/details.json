@@ -1,0 +1,42 @@
+{
+  "intro": "In 1789 the French state was nearly bankrupt, bread was expensive after poor harvests, and the heaviest taxes fell on those with the least. Within a few months an absolute monarchy lost control of its capital. The day everyone remembers is 14 July, when a crowd took the Bastille.",
+  "sections": [
+    {
+      "heading": "Why the Bastille",
+      "text": "The crowd came for gunpowder: 250 barrels had been moved there for safekeeping. The fortress was also a royal prison and a symbol of the king's power to lock people up at will. On that day it held only seven prisoners."
+    },
+    {
+      "heading": "What it cost",
+      "text": "Close to a hundred attackers died; accounts give between 94 and 108. One defender was killed in the fighting. After the surrender, the governor, Bernard-René de Launay, and several of his men were killed by the crowd."
+    },
+    {
+      "heading": "Ten years of revolution",
+      "text": "In August 1789 the new National Assembly abolished feudal privileges and published the Declaration of the Rights of Man and of the Citizen. France became a republic in September 1792, and Louis XVI was executed in January 1793. During the Terror that followed, about 16,600 people were sentenced to death and executed. The revolution ended on 9 November 1799, when Napoleon Bonaparte took power."
+    },
+    {
+      "heading": "About this scene",
+      "text": "The scene is simplified. The buildings and distances are reduced, and about 200 figures stand in for a crowd of roughly a thousand. The fortress itself was torn down within five months."
+    }
+  ],
+  "annotations": [
+    { "id": "fortress", "title": "The Bastille", "text": "A medieval fortress with eight towers, later used as a prison. It carried 30 guns, but was stocked with neither the food nor the water for a siege." },
+    { "id": "outer-gate", "title": "Outer drawbridge", "text": "The way into the outer courtyard, which was left undefended. A small group got across and broke the chains, and the bridge came down." },
+    { "id": "main-gate", "title": "Main drawbridge", "text": "The last barrier, crossing the moat into the fortress itself. It stayed shut until the governor gave up in the late afternoon." },
+    { "id": "crowd", "title": "The crowd", "text": "Roughly a thousand people, most of them from the surrounding working districts of Paris. They wanted the powder, and the guns pulled back from the walls." },
+    { "id": "garrison", "title": "The garrison", "text": "82 veteran soldiers no longer fit for the field, reinforced a week earlier by 32 Swiss grenadiers." },
+    { "id": "guards", "title": "French Guards", "text": "Soldiers of the regiment stationed in Paris. Many had changed sides. They brought training, and two cannons." }
+  ],
+  "steps": [
+    { "time": "Morning", "title": "The crowd gathers", "text": "People collect outside the fortress and demand its gunpowder. Delegates go in to negotiate, and hours pass." },
+    { "time": "1:30 pm", "title": "The drawbridge falls", "text": "The chains of the outer drawbridge are broken. The crowd surges into the courtyard." },
+    { "time": "Early afternoon", "title": "The shooting starts", "text": "The garrison opens fire. Each side believes the other has betrayed it. People run for cover along the walls." },
+    { "time": "After 3 pm", "title": "Cannons arrive", "text": "French Guards who have joined the crowd roll two cannons into the courtyard and aim them at the gate." },
+    { "time": "5:30 pm", "title": "The gates open", "text": "Without food or water for a siege, the governor surrenders. The main drawbridge comes down and the crowd goes in." }
+  ],
+  "sources": [
+    { "title": "Storming of the Bastille, Wikipedia", "url": "https://en.wikipedia.org/wiki/Storming_of_the_Bastille" },
+    { "title": "French Revolution, Wikipedia", "url": "https://en.wikipedia.org/wiki/French_Revolution" },
+    { "title": "Bastille Day, History.com", "url": "https://www.history.com/topics/france/bastille-day" },
+    { "title": "An eyewitness account of the attack on the Bastille, Alpha History", "url": "https://alphahistory.com/frenchrevolution/eyewitness-attack-on-the-bastille-1789/" }
+  ]
+}
