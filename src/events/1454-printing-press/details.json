@@ -1,0 +1,50 @@
+{
+  "intro": "In the 1450s, most books in Europe were copied by hand, one at a time. In Mainz, Johannes Gutenberg brought together metal type, oily ink and a screw press. Once a page was set, his workshop could print it again and again. The earliest firm date for his way of printing is 22 October 1454, written on a printed indulgence, a church certificate that reduced the punishment for sins.",
+  "sections": [
+    {
+      "heading": "The letters are the invention",
+      "text": "Printing from carved wooden blocks was already known, but a block can print only its own page. Separate letters can be put together, taken apart and used for the next page. A page of type stands upside down in front of the person who sets it, and every letter is a mirror image. Turning the paper over puts both right."
+    },
+    {
+      "heading": "Asia was first",
+      "text": "Movable type is older than Gutenberg. In China, Bi Sheng made type from baked clay around 1040. In Korea, monks printed the Jikji with metal type in 1377. It is the oldest surviving book of its kind. There is no proof that Gutenberg knew about either."
+    },
+    {
+      "heading": "What it changed",
+      "text": "Gutenberg lost his Bible workshop to his lender Johann Fust after a dispute over money. The method spread without him. By 1500, printers were at work in around 270 European cities, and more than 20 million copies had been printed. Books, news and arguments could now travel faster than anyone could copy them by hand."
+    },
+    {
+      "heading": "What we do not know",
+      "text": "No press, tools or workshop plan of Gutenberg's survives, and no picture of him from his lifetime. The room, the people and the details of the press are reconstructed from later presses. The letters here are far larger than real ones, so that you can read them, and the typeface is a modern one in a similar style."
+    }
+  ],
+  "annotations": [
+    { "id": "gutenberg", "title": "Johannes Gutenberg", "text": "Born in Mainz around 1400. He had worked with metal in Strasbourg before he printed books. The first known portrait was made about a century after his death, so this face and these clothes are imagined." },
+    { "id": "casting", "title": "Punch, matrix and mould", "text": "A letter is cut in reverse on a steel punch, on the left. Struck into copper, it leaves a matrix, on the right. Molten metal poured into a mould over the matrix becomes type. Whether Gutenberg already worked exactly this way is debated." },
+    { "id": "type-case", "title": "Type case", "text": "Each letter has its own compartment. A page needs many copies of the common ones. After printing, every piece goes back to its place, ready for another page." },
+    { "id": "page", "title": "The page of type", "text": "The letters stand on a flat stone, locked in by wooden blocks. Lower blanks keep the words apart and stay clear of the ink. Seen from here, the page is upside down and in mirror writing." },
+    { "id": "ink-balls", "title": "Ink balls", "text": "Leather pads stuffed with wool or horsehair. The printer rubs them together to spread the ink, then dabs the type. The ink is thick and oily, because watery writing ink runs off metal." },
+    { "id": "frame", "title": "Hinged frame", "text": "Holds the damp paper and folds it down onto the type. Later presses had a frame like this. How Gutenberg kept his sheets in place is not known." },
+    { "id": "press", "title": "Screw press", "text": "Screw presses already squeezed grapes and paper. Pulling the bar turns the screw a little and drives a flat plate down with great force. That presses the whole page at once." },
+    { "id": "workers", "title": "Compositor and pressman", "text": "The compositor, at the case, sets the letters. The pressman handles the paper and pulls the bar while a colleague inks. A picture from 1568 credits two men at a press with about 3,600 impressions a day." },
+    { "id": "sheets", "title": "Printed sheets", "text": "Damp sheets hang on a line to dry. The three on the left show the layout of Gutenberg's Bible: two columns, mostly of 42 lines. The gaps were left for headings and initials, painted in by hand." }
+  ],
+  "steps": [
+    { "title": "Cast the letters", "text": "The last page is taken apart and its letters go back in the case. More are cast from molten metal in a small mould. Each piece carries one letter, in reverse." },
+    { "title": "Set the page", "text": "The compositor picks letters from the case and builds the page line by line. From here it is upside down and in mirror writing." },
+    { "title": "Ink the type", "text": "Two leather balls dab sticky, oil-based ink onto the raised letters. The lower blanks between them stay clean." },
+    { "title": "Pull the bar", "text": "A sheet is folded down onto the type and slides under the press. One pull on the bar turns the screw and presses the paper onto every letter at once." },
+    { "title": "Lift the sheet", "text": "The frame opens, and the page reads the right way round. The type has not changed. It is ready for the next sheet." },
+    { "title": "Print it again", "text": "Ink, fold, pull, lift. Gutenberg's workshop printed about 180 copies of its Bible this way, by one account from 1455. Then the letters are sorted for another page." }
+  ],
+  "sources": [
+    { "title": "The Beginning of Printing in Mainz, Princeton University Library", "url": "https://dpul.princeton.edu/gutenberg/feature/the-beginning-of-printing-in-mainz" },
+    { "title": "Johannes Gutenberg, Wikipedia", "url": "https://en.wikipedia.org/wiki/Johannes_Gutenberg" },
+    { "title": "Gutenberg Bible, Wikipedia", "url": "https://en.wikipedia.org/wiki/Gutenberg_Bible" },
+    { "title": "Printing press, Wikipedia", "url": "https://en.wikipedia.org/wiki/Printing_press" },
+    { "title": "Reconstructing early presses, American Printing History Association", "url": "https://printinghistory.org/?p=7629" },
+    { "title": "Copy, composition and printing, 1460–1585, Bibliopolis Handbook", "url": "https://www.nederlandseboekgeschiedenis.nl/en/handbook/1460-1585-rise-and-general-dissemination/124-1460-1585-copy-composition-printing-printing" },
+    { "title": "Movable type, Wikipedia", "url": "https://en.wikipedia.org/wiki/Movable_type" },
+    { "title": "Jikji, Wikipedia", "url": "https://en.wikipedia.org/wiki/Jikji" }
+  ]
+}

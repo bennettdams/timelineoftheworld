@@ -278,6 +278,13 @@ a.marker:focus-visible .marker-label { outline: 3px solid #fff; outline-offset: 
 .tools button[aria-pressed='true'] { background: #fff; color: #1d1a18; }
 .tools input[type='range'] { width: 120px; accent-color: #fff; }
 .tools input[type='text'] { width: 84px; cursor: text; }
+.tools:has(.print-form) { flex: 0 0 min(402px, 100%); }
+.tools .print-form { width: 100%; align-items: flex-end; }
+.print-form label { flex: 1; min-width: 0; flex-direction: column; align-items: stretch; }
+.tools .print-form input[type='text'] { width: 100%; min-width: 0; }
+@media (860px < width <= 1360px) {
+  .print-form label { flex-direction: row; align-items: center; flex: 0 1 470px; white-space: nowrap; }
+}
 .tools select { width: 116px; }
 .tools select option { color: #1d1a18; background: #fff; }
 
@@ -416,11 +423,12 @@ a.neighbour:hover .neighbour-title { text-decoration: underline; text-underline-
 
 @media (max-width: 860px) {
   /* Title first, then the scene with its controls, then the text. */
-  .event { --nav-height: 64px; display: flex; flex-direction: column; position: relative; padding-top: 156px; }
-  .event-text { padding: 8px 18px 40px; }
+  .event { --nav-height: 64px; display: flex; flex-direction: column; position: relative; padding-top: 70px; }
+  .event-text { display: contents; }
+  .event-text > :is(p, section) { margin-inline: 18px; }
+  .event-text > :last-child { margin-bottom: 40px; }
   .event-text > .button { position: absolute; top: 16px; left: 18px; }
-  .event-text header { position: absolute; top: 70px; left: 18px; right: 18px; margin: 0; }
-  /* The space above the scene fits one line. */
+  .event-text header { order: -1; margin: 0 18px 20px; }
   .event-text h1 { font-size: min(46px, 11vw); margin: 0; }
   .event-date { font-size: 22px; }
   .event-place { display: none; }
@@ -428,6 +436,11 @@ a.neighbour:hover .neighbour-title { text-decoration: underline; text-underline-
   .event-scene { position: relative; height: auto; min-height: 60svh; }
   .scene { position: static; }
   .scene-view { flex: none; height: 40svh; }
+  .scene:has(.print-form) .scene-view { height: clamp(216px, 100svh - 560px, 40svh); }
+  .scene:has(.print-form) .scene-info { gap: 8px; }
+  .scene:has(.print-form) .caption { min-height: 0; }
+  .scene-info .tools:has(.print-form) { flex: none; width: 100%; }
+  .tools .print-form input[type='text'] { font-size: 16px; }
   .scene-panel { display: flex; flex-direction: column; padding: 4px 18px 26px; }
   .scene-counter { top: 10px; font-size: 15px; }
   .scene-counter-year { font-size: 44px; }

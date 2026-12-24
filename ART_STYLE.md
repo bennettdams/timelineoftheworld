@@ -43,6 +43,10 @@ These are the small images displayed during startup. The site crops them to matc
 | --- | --- | --- |
 | ![Cutaway of the Great Pyramid](src/events/2580-bce-great-pyramid/poster.webp) | ![A curved strip of Egypt with two upright rods](src/events/240-bce-size-of-the-earth/poster.webp) | ![The Senate waits for Caesar](src/events/49-bce-fall-of-roman-republic/poster.webp) |
 
-| 1712 · Steam engine | 1789 · French Revolution | 1969 · Internet |
+| 1454 · Printing press | 1712 · Steam engine | 1789 · French Revolution |
 | --- | --- | --- |
-| ![Steam engine](src/events/1712-steam-engine/poster.webp) | ![The Bastille](src/events/1789-french-revolution/poster.webp) | ![ARPANET](src/events/1969-internet/poster.webp) |
+| ![Gutenberg's workshop with a freshly printed sheet](src/events/1454-printing-press/poster.webp) | ![Steam engine](src/events/1712-steam-engine/poster.webp) | ![The Bastille](src/events/1789-french-revolution/poster.webp) |
+
+| 1969 · Moon landing | 1969 · Internet |
+| --- | --- |
+| ![Apollo 11 on the launch pad in Florida](src/events/1969-moon-landing/poster.webp) | ![ARPANET](src/events/1969-internet/poster.webp) |

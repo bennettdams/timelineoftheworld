@@ -1,0 +1,53 @@
+{
+  "intro": "On 20 July 1969, Neil Armstrong and Buzz Aldrin landed on the Moon. For the first time, people had reached the surface of another world. A third astronaut, Michael Collins, circled overhead in the command module Columbia.",
+  "sections": [
+    {
+      "heading": "A race to the Moon",
+      "text": "In 1961 the Soviet Union sent Yuri Gagarin into orbit, the first person in space. Weeks later, President John F. Kennedy challenged the United States to land someone on the Moon and bring him home before the decade ended. Apollo 11 took off from Florida on 16 July 1969."
+    },
+    {
+      "heading": "Two spacecraft, one rocket",
+      "text": "After one and a half orbits of Earth, the Saturn V’s third stage fired again to send Apollo 11 towards the Moon. The crew turned Columbia around, docked nose to nose with Eagle and pulled the lander out of the rocket. They reached lunar orbit on 19 July."
+    },
+    {
+      "heading": "One small step",
+      "text": "At 02:56 UTC on 21 July, Armstrong became the first person to walk on the Moon. A camera mounted on Eagle let millions watch him step off the footpad into fine grey powder. It was still the evening of 20 July in Houston. The times in this account use Coordinated Universal Time (UTC)."
+    },
+    {
+      "heading": "What came home",
+      "text": "Armstrong and Aldrin spent about two and a half hours outside. They photographed the terrain and gathered nearly 22 kilograms of rock and soil. They took the samples back up to Collins, and all three astronauts splashed down in the Pacific on 24 July."
+    },
+    {
+      "heading": "About the miniature",
+      "text": "The scene compresses eight days into about a minute. The flight paths are schematic, with the spacecraft enlarged and the distance between Earth and the Moon shortened. From the landing site, Earth is enlarged and lowered into view. The tracks and equipment are arranged close to the lander so you can explore them together."
+    }
+  ],
+  "annotations": [
+    { "id": "saturn", "title": "Saturn V", "text": "Five engines powered the first stage. When its tanks were nearly empty, the stage dropped away. The next stage could then accelerate a much lighter rocket." },
+    { "id": "columbia", "title": "Columbia", "text": "The crew rode in the cone-shaped command module. Behind it, the service module carried the main engine. Only the cone returned through Earth’s atmosphere." },
+    { "id": "cabin", "title": "Ascent stage", "text": "The astronauts flew standing up, each looking through a triangular window. This whole cabin had its own engine to lift them back into lunar orbit." },
+    { "id": "base", "title": "Descent stage", "text": "Under the gold-coloured insulation were tanks of fuel and oxidizer. The lower stage carried the crew down, then served as their launch pad." },
+    { "id": "engine", "title": "Descent engine", "text": "The crew could vary the thrust to slow Eagle’s fall. Exhaust swept dust sideways, but left no crater beneath the engine bell." },
+    { "id": "legs", "title": "Landing gear", "text": "Four wide pads spread Eagle’s weight across the powdery ground. The crew climbed down a ladder on the front leg and dropped onto its footpad." },
+    { "id": "tracks", "title": "Bootprints", "text": "The ridges on the soles of the lunar overshoes left sharp impressions. With no wind or rain to wear them away, the marks can last for millions of years." },
+    { "id": "reflector", "title": "Laser reflector", "text": "A panel of 100 glass prisms sends light back towards its source. Scientists time the round trip of a laser pulse from Earth to measure the distance to the Moon." }
+  ],
+  "steps": [
+    { "title": "Launch", "time": "16 July", "text": "Five engines lift the Saturn V off Pad 39A in Florida. The first stage falls away as the rocket carries Armstrong, Aldrin and Collins towards Earth orbit." },
+    { "title": "To the Moon", "time": "16–19 July", "text": "One last push from the rocket sends Apollo 11 towards the Moon. Columbia and Eagle travel together for three days before entering lunar orbit." },
+    { "title": "Final descent", "time": "20 July", "text": "Armstrong steers past a crater strewn with boulders. At 20:17 UTC, Eagle touches down on a plain called the Sea of Tranquility." },
+    { "title": "Moonwalk", "time": "21 July", "text": "Armstrong steps into the dust. Aldrin follows about 19 minutes later. Together they plant a flag, gather rocks and set up a laser reflector." },
+    { "title": "Lunar liftoff", "time": "21 July", "text": "Eagle’s cabin lifts off to meet Collins in orbit. Armstrong and Aldrin transfer the samples to Columbia, then the crew releases the empty cabin." },
+    { "title": "Back to Earth", "time": "21–24 July", "text": "The service module’s engine sends the crew home. Only Columbia’s capsule enters the atmosphere. Three parachutes slow it for splashdown in the Pacific." }
+  ],
+  "sources": [
+    { "title": "Saturn V step by step, NASA", "url": "https://www.nasa.gov/wp-content/uploads/static/history/afj/pdf/saturn-V-step-by-step.pdf" },
+    { "title": "Apollo 11 launch and recovery, NASA", "url": "https://www.nasa.gov/mission/apollo-11/" },
+    { "title": "July 20, 1969, One Giant Leap for Mankind, NASA", "url": "https://www.nasa.gov/history/july-20-1969-one-giant-leap-for-mankind/" },
+    { "title": "Apollo 11 photographs and field notes, NASA", "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_11_30th.html" },
+    { "title": "Apollo by the Numbers, Apollo 11 mission summary, NASA", "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11a_Summary.htm" },
+    { "title": "Apollo 11, 25 years later, NASA", "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo11.html" },
+    { "title": "Apollo 11 press kit and spacecraft diagrams, NASA", "url": "https://science.nasa.gov/wp-content/uploads/2023/09/Apollo_11.pdf" },
+    { "title": "Lunar laser reflectors, International Laser Ranging Service", "url": "https://ilrs.gsfc.nasa.gov/missions/satellite_missions/current_missions/ap11_reflector.html" }
+  ]
+}

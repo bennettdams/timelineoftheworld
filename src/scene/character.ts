@@ -29,7 +29,7 @@ type Profile = 'square' | 'round' | 'long' | 'laurel' | 'high'
 
 /** Origin at ear height. The eyes and mouth are dark inlays in the skin mesh, so the marks
  * stay attached to every instance, even when the hair is white. Faces look towards +z. */
-export function carvedHead<Name extends string>(kit: Kit<Name>, skin: Name, hair: Name, profile: Profile) {
+export function carvedHead<Name extends string>(kit: Kit<Name>, skin: Name, hair: Name, profile: Profile, { fringe = true } = {}) {
   const caesar = profile === 'laurel'
   const round = profile === 'round'
   const long = profile === 'long'
@@ -94,6 +94,7 @@ export function carvedHead<Name extends string>(kit: Kit<Name>, skin: Name, hair
     cap(width * 0.85, 0.158, 0.208, 0.021, -0.02),
     cap(width * 0.52, 0.088, 0.233, 0, -0.015),
   ]), { shade: 0.9 })
+  if (!fringe) return
   if (caesar) {
     kit.ball(hair, 0.083, { at: [-0.032, 0.19, 0.111], scale: [1.53, 0.79, 0.98], turn: [0, -0.36, 0.22], segments: 9, shade: 1.08 })
   } else if (long) {

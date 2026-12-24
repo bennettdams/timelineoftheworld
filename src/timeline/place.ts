@@ -79,6 +79,8 @@ export function placeMarkers(markers: Marker[], view: View, width: number, rows:
     for (let row = 0; row < rows; row++) {
       const blocked = placed.some((other) => {
         if (other.row === row) return left < other.right + GAP && right > other.left - GAP
+        // Nearby dates can share the padded edge of stacked labels, e.g. Apollo 11 and ARPANET.
+        if (Math.abs(other.x - x) <= 3) return false
         // No stem may run through a label.
         if (other.row > row) return other.x > left - 3 && other.x < right + 3
         return x > other.left - 3 && x < other.right + 3

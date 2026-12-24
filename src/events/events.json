@@ -34,6 +34,16 @@
     "sceneType": "living-scene"
   },
   {
+    "slug": "1454-printing-press",
+    "title": "The printing press",
+    "summary": "In Mainz, Johannes Gutenberg prints with movable metal type: letters that can be set into a page, printed and used again.",
+    "start": "1454",
+    "importance": 1,
+    "category": "technology",
+    "place": "Mainz, Germany",
+    "sceneType": "living-scene"
+  },
+  {
     "slug": "1712-steam-engine",
     "title": "The steam engine",
     "summary": "Thomas Newcomen's engine uses steam and air pressure to pump water out of mines.",
@@ -52,6 +62,16 @@
     "importance": 1,
     "category": "politics",
     "place": "Paris, France",
+    "sceneType": "living-scene"
+  },
+  {
+    "slug": "1969-moon-landing",
+    "title": "The Moon landing",
+    "summary": "Apollo 11 lands in the Sea of Tranquility. Neil Armstrong and Buzz Aldrin become the first people to walk on the Moon.",
+    "start": "1969-07-20",
+    "importance": 1,
+    "category": "science",
+    "place": "Sea of Tranquility, Moon",
     "sceneType": "living-scene"
   },
   {

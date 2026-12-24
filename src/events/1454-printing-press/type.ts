@@ -53,7 +53,9 @@ export function setPage(text: string): Page {
   lines.forEach((line, row) => {
     const blank = (from: number, to: number) => to - from > 0.02 && pieces.push({ char: '', line: row, x: from, width: to - from })
     const edge = FORME.width / 2
-    let x = -edge
+    const lineWidth = widths[row].reduce((sum, width) => sum + width * size, 0)
+    let x = -lineWidth / 2
+    blank(-edge, x)
     Array.from(line).forEach((char, i) => {
       const width = widths[row][i] * size
       if (char === ' ') blank(x, x + width)
@@ -74,7 +76,7 @@ export const linesOf = (page: Page) => Math.max(0, ...page.pieces.map(({ line })
 export const lineZ = (page: Page, line: number) => (linesOf(page) * page.lineHeight) / 2 - (line + 0.5) * page.lineHeight
 
 /** Several thin layers of the drawn letter stand in for its raised shape. The page is upside down here, as it is for the person who sets it. */
-export function raised(piece: Piece, page: Page, height = 0.03, layers = 6) {
+export function raised(piece: Piece, page: Page, base: number, height = 0.03, layers = 6) {
   const z = lineZ(page, piece.line)
   const half = page.lineHeight / 2
   const u = (x: number) => x / FORME.width + 0.5
@@ -84,7 +86,7 @@ export function raised(piece: Piece, page: Page, height = 0.03, layers = 6) {
   const corners = [[-1, -1], [-1, 1], [1, 1], [-1, -1], [1, 1], [1, -1]]
   for (let layer = 1; layer <= layers; layer++) {
     for (const [side, end] of corners) {
-      position.push((side * piece.width) / 2, (layer / layers) * height, end * half)
+      position.push((side * piece.width) / 2, base + (layer / layers) * height, end * half)
       uv.push(u(piece.x + (side > 0 ? piece.width : 0)), v(z + end * half))
     }
   }
@@ -94,6 +96,10 @@ export function raised(piece: Piece, page: Page, height = 0.03, layers = 6) {
   shape.setAttribute('uv', new Float32BufferAttribute(uv, 2))
   return shape
 }
+
+/** The first letter whose mirror image is easy to tell from the original. */
+export const letterFor = ({ pieces }: Page) =>
+  (pieces.find(({ char }) => /[^AHIMOTUVWXYilomntuvwx]/.test(char)) ?? pieces.find(({ char }) => char))?.char ?? 'g'
 
 /** A single letter, for the tools and the freshly cast type on the bench. */
 export function drawLetter(char: string) {

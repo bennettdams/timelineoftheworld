@@ -15,7 +15,7 @@ export const mix = (a: number, b: number, t: number) => a + (b - a) * t
 export const mixVec = (a: Vec, b: Vec, t: number): Vec => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]
 
 // The workshop, in scene units. Everything that moves shares these places.
-export const ROOM = { left: -6.4, right: 6.7, back: -3, front: 5, height: 4.6 }
+export const ROOM = { left: -6.4, right: 6.7, back: -3, front: 5, height: 4.9 }
 export const FORME = { width: 1.36, length: 1.24 }
 export const SHEET = { width: 1.56, length: 1.48 }
 /** The bed runs from under the platen towards the viewer. `hinge` is where the frame turns, relative to the bed. */
@@ -23,7 +23,7 @@ export const BED = { inside: 0, outside: 1.95, hinge: 0.84, hingeY: 1.17, floor:
 const OPEN = (190 * Math.PI) / 180
 export const BAR = { y: 1.74, length: 1.9, rest: 0.42, pulled: 1.2 }
 export const PLATEN_DROP = 0.13
-export const LINE = { y: 3.93, z: -2.3, scale: 0.66 }
+export const LINE = { y: 4.36, z: -2.3, scale: 0.66 }
 export const PILE: Vec = [3.15, 1.04, 2.5]
 export const CASE: Vec = [-4.75, 1.42, -0.15]
 export const POT: Vec = [5.42, 1.2, 0.42]
@@ -83,6 +83,15 @@ export const barEnd = (p: number, along = BAR.length - 0.12): Vec => {
   return [Math.sin(bar) * along, BAR.y - pull * PLATEN_DROP, Math.cos(bar) * along]
 }
 
+/** Where the pressman stands to fetch paper. He turns on this spot and swings the sheet around in front of him. */
+export const FETCH = { x: 1.88, z: 2.8 }
+export function carriedAt(p: number, t: number): Vec {
+  const end = onFrame(p, 0, SHEET.length / 2 + 0.08, -0.004)
+  const swing = Math.sin(t * Math.PI)
+  const [x, y, z] = mixVec(PILE, end, t)
+  return [x, y + 0.32 * swing, z + 1.05 * swing]
+}
+
 export type SheetPlan = { slot: number; place?: Span; printed: number; lift: Span }
 /** The first sheet already lies printed on the frame when the scene opens. */
 export const SHEETS: SheetPlan[] = [
@@ -109,35 +118,46 @@ export function castingAt(p: number) {
   const scoop = ramp(p, 0.36, 0.42) - ramp(p, 0.42, 0.47)
   const carry = ramp(p, 0.46, 0.55) - ramp(p, 0.68, 0.75)
   const pour = ramp(p, 0.55, 0.59) - ramp(p, 0.66, 0.69)
-  const open = ramp(p, 0.76, 0.82) - ramp(p, 0.97, 1.02)
-  const show = ramp(p, 0.81, 0.9)
+  const open = ramp(p, 0.76, 0.82) - ramp(p, 1.04, 1.1)
+  const show = ramp(p, 0.81, 0.9) - ramp(p, 0.98, 1.04)
   return { scoop, carry, pour, open, show, full: p > 0.42 && p < 0.67 }
 }
 
-export function ladleAt(p: number): Vec {
-  const { scoop, carry } = castingAt(p)
+export function ladleAt(p: number) {
+  const { scoop, carry, pour } = castingAt(p)
   const at = mixVec([POT[0], POT[1] + 0.2, POT[2]], [MOULD[0] + 0.1, MOULD[1] + 0.5, MOULD[2]], carry)
-  return [at[0], at[1] - 0.16 * scoop + 0.16 * Math.sin(Math.PI * carry), at[2]]
+  const bowl: Vec = [at[0], at[1] - 0.16 * scoop + 0.02 * Math.sin(Math.PI * carry), at[2]]
+  // Swing the handle towards the bench before tipping the bowl. Apply the same
+  // Y then Z rotation to the grip so the hand stays on the wooden handle.
+  const yaw = 2 * Math.atan2(0.28, 0.42) * (1 - carry)
+  const tilt = pour * 0.75
+  const x = 0.28 * Math.cos(yaw) - 0.42 * Math.sin(yaw)
+  const grip: Vec = [
+    bowl[0] + x * Math.cos(tilt) - 0.08 * Math.sin(tilt),
+    bowl[1] + x * Math.sin(tilt) + 0.08 * Math.cos(tilt),
+    bowl[2] - 0.28 * Math.sin(yaw) - 0.42 * Math.cos(yaw),
+  ]
+  return { bowl, yaw, tilt, grip }
 }
 
 /** The copies counted in the last step. The real run took years, so the number runs ahead of the press. */
 export const copiesAt = (p: number) => Math.round(1 + 179 * ramp(p, 5.1, 5.84) ** 1.6)
 
 type View = { at: number; from: Vec; to: Vec }
-const WIDE = { from: [2.9, 6.5, 15.6] as Vec, to: [0.15, 1.95, 0.4] as Vec }
+const WIDE = { from: [-2.7, 5.85, 12.95] as Vec, to: [0.06, 1.74, 0.84] as Vec }
 const VIEWS: View[] = [
   { at: 0, ...WIDE },
   { at: 0.12, ...WIDE },
-  { at: 0.36, from: [4.9, 3.1, 6.6], to: [4.45, 1.45, 0.5] },
-  { at: 0.98, from: [4.9, 3.1, 6.6], to: [4.45, 1.45, 0.5] },
-  { at: 1.16, from: [0.5, 5, 9.2], to: [-1.75, 1.35, 1.1] },
-  { at: 1.75, from: [0.5, 5, 9.2], to: [-1.75, 1.35, 1.1] },
-  { at: 1.95, from: [0.75, 4.5, 6.9], to: [-0.15, 1.2, 2.1] },
-  { at: 2.9, from: [1, 4.1, 7.6], to: [-0.2, 1.3, 1.9] },
-  { at: 3.15, from: [3.3, 4, 9.6], to: [0.35, 1.6, 1.2] },
-  { at: 3.98, from: [2.7, 3.7, 9.2], to: [0.35, 1.6, 1.1] },
-  { at: 4.3, from: [0.7, 5.1, 8.7], to: [0.1, 1.35, 2.4] },
-  { at: 4.64, from: [0.7, 5.1, 8.7], to: [0.1, 1.35, 2.4] },
+  { at: 0.36, from: [3.18, 3.41, 5.82], to: [4.49, 1.48, 0.53] },
+  { at: 0.98, from: [3.18, 3.41, 5.82], to: [4.49, 1.48, 0.53] },
+  { at: 1.16, from: [0.24, 5.08, 8.95], to: [-1.98, 1.49, 1.22] },
+  { at: 1.75, from: [0.24, 5.08, 8.95], to: [-1.98, 1.49, 1.22] },
+  { at: 1.95, from: [1.46, 5.21, 6.71], to: [-0.27, 1.19, 2.1] },
+  { at: 2.9, from: [1.78, 4.99, 6.79], to: [-0.25, 1.26, 1.9] },
+  { at: 3.15, from: [1.26, 4.6, 9.88], to: [0.35, 1.6, 1.2] },
+  { at: 3.98, from: [-0.5, 3.43, 9.13], to: [0.35, 1.6, 1.1] },
+  { at: 4.3, from: [0.26, 5.94, 7.33], to: [0.04, 1.08, 2.99] },
+  { at: 4.64, from: [0.26, 5.94, 7.33], to: [0.04, 1.08, 2.99] },
   { at: 5.05, ...WIDE },
   { at: 6.01, ...WIDE },
 ]

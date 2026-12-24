@@ -21,6 +21,7 @@ export type Dress = {
   wears: 'cap' | 'brim' | 'coif' | 'hood'
   /** A gown reaches the feet. A tunic ends above the knee. */
   gown?: boolean
+  beard?: boolean
   size: Vec
   /** Short sleeves leave the forearms bare for wet and inky work. */
   bare?: boolean
@@ -53,15 +54,31 @@ function pleats(kit: Kit<Name>, name: Name, rows: [y: number, radius: number, de
 }
 
 function hat(kit: Kit<Name>, dress: Dress) {
+  if (dress.beard) {
+    // Broad carved cheeks narrow into a single pointed beard below the mouth.
+    const jaw = (w: number, y: number, z: number, back: number): Vec[] => [
+      [0, y, z], [w * 0.65, y, z - 0.021], [w, y, back + 0.023], [w * 0.8, y, back],
+      [-w * 0.8, y, back], [-w, y, back + 0.023], [-w * 0.65, y, z - 0.021],
+    ]
+    kit.shape('hair', carve([
+      jaw(0.026, -0.371, 0.222, 0.151), jaw(0.098, -0.302, 0.236, 0.036),
+      jaw(0.154, -0.142, 0.206, -0.018), jaw(0.151, -0.089, 0.164, -0.02),
+    ]), { shade: 0.85 })
+    for (const side of [-1, 1]) {
+      kit.ball('hair', 0.039, { at: [side * 0.061, -0.093, 0.18], turn: [0, side * 0.21, -side * 0.26], scale: [1.71, 0.68, 0.74], segments: 8, shade: 1.18 })
+      kit.ball('hair', 0.064, { at: [side * 0.127, -0.059, 0.047], scale: [0.58, 1.68, 1.04], segments: 8 })
+    }
+  }
   if (dress.wears === 'cap') {
-    kit.lathe('hat', [[0.2, 0.075], [0.215, 0.1], [0.2, 0.15], [0.17, 0.25], [0.09, 0.33], [0, 0.35]], { at: [0, 0, -0.025], scale: [0.93, 1, 1.05], segments: 14 })
+    kit.lathe('hat', [[0.204, 0.093], [0.246, 0.108], [0.246, 0.166], [0.229, 0.175], [0.237, 0.25], [0.186, 0.303], [0, 0.336]], { at: [0, 0, -0.014], turn: [-0.12, 0, 0.1], scale: [0.98, 1, 1.04], segments: 14 })
   } else if (dress.wears === 'brim') {
     // Soft crown over a thick rolled edge of fur
-    kit.lathe('hat', [[0.17, 0.12], [0.235, 0.2], [0.25, 0.3], [0.2, 0.375], [0, 0.4]], { at: [0, 0, -0.03], segments: 16 })
+    kit.lathe('hat', [[0.17, 0.12], [0.276, 0.2], [0.289, 0.265], [0.222, 0.335], [0, 0.365]], { at: [0.025, 0, -0.027], turn: [-0.14, 0, -0.13], segments: 16 })
     kit.ring('trim', 0.195, 0.058, { at: [0, 0.135, -0.022], turn: [Math.PI / 2 - 0.1, 0, 0], scale: [0.96, 1.06, 1], segments: 20 })
   } else if (dress.wears === 'coif') {
-    kit.lathe('hat', [[0.186, 0.02], [0.2, 0.07], [0.196, 0.15], [0.15, 0.225], [0, 0.262]], { at: [0, 0, -0.045], scale: [0.93, 1, 1.02], segments: 14 })
-    kit.box('hat', [0.36, 0.2, 0.12], { at: [0, -0.02, -0.12], bevel: 0.05 })
+    kit.lathe('hat', [[0.229, 0.055], [0.257, 0.074], [0.263, 0.135], [0.248, 0.152], [0.247, 0.183], [0.199, 0.261], [0, 0.314]], { at: [0, 0, -0.014], turn: [-0.16, 0, 0], scale: [1, 1, 1.08], segments: 14 })
+    kit.ball('hat', 0.128, { at: [0, 0.018, -0.161], scale: [1.64, 1.21, 0.83], segments: 10 })
+    kit.ball('hat', 0.062, { at: [0, -0.04, -0.255], segments: 8 })
   } else {
     // A chaperon: a padded roll with its tail over one shoulder
     kit.ring('hat', 0.18, 0.072, { at: [0, 0.14, -0.02], turn: [Math.PI / 2 - 0.12, 0, 0], segments: 18 })
@@ -82,8 +99,8 @@ export function tailor(dress: Dress) {
       kit.drum('belt', 0.243, 0.243, 0.062, { at: [0, 0.8, 0], scale: [1, 1, 0.81], bevel: 0.012 })
       if (dress.gown) kit.box('trim', [0.085, 0.42, 0.03], { at: [0, 1.05, 0.214], turn: [-0.05, 0, 0], bevel: 0.014 })
       if (dress.apron) {
-        kit.box('apron', [0.3, 0.38, 0.03], { at: [0, 0.985, 0.215], turn: [0.04, 0, 0], bevel: 0.014, shade: 1 })
-        for (const side of [-1, 1]) kit.box('apron', [0.036, 0.22, 0.03], { at: [side * 0.125, 1.24, 0.155], turn: [-0.75, 0, side * 0.12], bevel: 0.01 })
+        kit.box('apron', [0.325, 0.397, 0.045], { at: [0, 0.987, 0.21], turn: [0.04, 0, 0], bevel: 0.014, shade: 1 })
+        for (const side of [-1, 1]) kit.box('apron', [0.045, 0.236, 0.039], { at: [side * 0.125, 1.232, 0.157], turn: [-0.83, 0, side * 0.12], bevel: 0.01 })
       }
     }),
     skirt: make((kit) => {
@@ -94,12 +111,14 @@ export function tailor(dress: Dress) {
         pleats(kit, 'cloth', [[0.45, 0.312, 0.06], [0.48, 0.318, 0.06], [0.64, 0.27, 0.04], [0.77, 0.229, 0.01]], 8)
       }
       if (dress.apron) {
-        const row = (y: number, z: number, w: number): Vec[] => [[0, y, z + 0.022], [w, y, z - 0.035], [w, y, z - 0.07], [-w, y, z - 0.07], [-w, y, z - 0.035]]
+        const row = (y: number, z: number, w: number): Vec[] => [
+          [0, y, z + 0.016], [w, y, z - 0.028], [w, y, z - 0.058], [0, y, z - 0.014], [-w, y, z - 0.058], [-w, y, z - 0.028],
+        ]
         kit.shape('apron', carve([row(0.3, 0.318, 0.235), row(0.33, 0.322, 0.238), row(0.62, 0.274, 0.2), row(0.79, 0.216, 0.158)], { smooth: false }), { shade: 0.98 })
       }
     }),
     head: make((kit) => {
-      carvedHead(kit, 'skin', 'hair', dress.head)
+      carvedHead(kit, 'skin', 'hair', dress.head, { fringe: false })
       hat(kit, dress)
     }),
     /** The hip is the origin. */
@@ -109,7 +128,7 @@ export function tailor(dress: Dress) {
       kit.drum('shoe', 0.094, 0.096, 0.04, { at: [0, -0.64, 0.068], scale: [0.92, 1, 1.75], segments: 10, bevel: 0, shade: 0.55 })
     }),
     // Both parts of an arm are one unit long and hang from the origin. They are stretched to fit.
-    upperArm: make((kit) => kit.lathe('sleeve', [[0, -1.06], [0.088, -1.06], [0.098, -0.94], [0.108, -0.2], [0.094, 0.08], [0.05, 0.2], [0, 0.22]], { segments: 12, shade: 1 })),
+    upperArm: make((kit) => kit.lathe('sleeve', [[0, -1.06], [0.095, -1.06], [0.11, -0.94], [0.126, -0.2], [0.115, 0.08], [0.074, 0.23], [0, 0.28]], { segments: 12, shade: 1 })),
     forearm: make((kit) => {
       if (dress.bare) {
         kit.lathe('sleeve', [[0, -0.3], [0.098, -0.3], [0.112, -0.24], [0.112, -0.1], [0.094, 0.06], [0, 0.12]], { segments: 12, shade: 0.94 })
@@ -120,7 +139,7 @@ export function tailor(dress: Dress) {
       }
     }),
     hand: make((kit) => {
-      kit.box('skin', [0.112, 0.16, 0.088], { bevel: 0.038, shade: 0.98 })
+      kit.box('skin', [0.129, 0.167, 0.113], { bevel: 0.038, shade: 0.98 })
       kit.ball('skin', 0.036, { at: [0.052, 0.012, 0.045], turn: [-0.6, 0, -0.3], scale: [0.9, 1.6, 0.9], segments: 7 })
     }),
   }

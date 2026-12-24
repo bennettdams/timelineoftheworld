@@ -1,26 +1,28 @@
 import { CatmullRomCurve3, PlaneGeometry, Vector3 } from 'three'
 import { build, type Kit } from '../../scene/kit'
 import type { SurfaceLook } from '../../scene/Surface'
-import { BAR, BED, CASE, FORME, LINE, MOULD, PILE, POT, ROOM, SHEET } from './story'
+import { BAR, BED, CASE, FORME, LINE, PILE, POT, ROOM, SHEET } from './story'
 
 const oak = { finish: 'wood', grain: 'v', tile: 1.25 } as const
 export const LOOKS = {
-  oak: { ...oak, tint: '#c07c45' },
-  darkOak: { ...oak, tint: '#7d4a33' },
-  pale: { ...oak, tint: '#dda768' },
-  planks: { ...oak, tint: '#d9a26c' },
-  plaster: { tile: 1, tint: '#f3d6a4' },
+  oak: { ...oak, tint: '#a3582c' },
+  walnut: { ...oak, tint: '#955032' },
+  sill: { ...oak, tint: '#40696b' },
+  darkOak: { ...oak, tint: '#593632' },
+  pale: { ...oak, tint: '#d29954' },
+  planks: { ...oak, tint: '#ba885e' },
+  plaster: { tile: 1, tint: '#e2d9be' },
   dado: { tile: 1, tint: '#d99a6c' },
   brick: { finish: 'brick', tile: 1.3, tint: '#cf7a5a' },
   slate: { finish: 'slate', tile: 3, tint: '#7d7f9f' },
   roof: { tile: 1, tint: '#c77763' },
   sandstone: { tile: 1, tint: '#d99a86' },
   stone: { tile: 1, tint: '#cbbba9' },
-  pane: { tile: 1, tint: '#cfe6f2', gloss: 0.3 },
-  iron: { tile: 1, tint: '#484051', gloss: 0.21 },
+  pane: { tile: 1, tint: '#a4d5e6', gloss: 0.3 },
+  iron: { tile: 1, tint: '#3c3640', gloss: 0.21 },
   steel: { tile: 1, tint: '#b4b6c2', gloss: 0.5 },
   copper: { tile: 1, tint: '#d5794c', gloss: 0.6 },
-  brass: { tile: 1, tint: '#e9a648', gloss: 0.6 },
+  brass: { tile: 1, tint: '#ecaa4a', gloss: 0.6 },
   lead: { tile: 1, tint: '#9b9caf', gloss: 0.45 },
   ink: { tile: 1, tint: '#2b2530', gloss: 0.42 },
   leather: { tile: 1, tint: '#8d5836' },
@@ -30,7 +32,7 @@ export const LOOKS = {
   red: { tile: 1, tint: '#a8433a' },
   green: { tile: 1, tint: '#5f7a55' },
   dark: { tile: 1, tint: '#33222a' },
-  ground: { tile: 1, tint: '#dcb98d' },
+  ground: { tile: 1, tint: '#9fafa9' },
 } satisfies Record<string, SurfaceLook>
 
 type Look = keyof typeof LOOKS
@@ -42,13 +44,20 @@ export const HEAD_BEAM = 2.48
 export const pressBody = () => make((kit) => {
   for (const side of [-1, 1]) {
     kit.box('oak', [0.46, 0.26, 2.1], { at: [side * 1.16, 0.13, 0], bevel: 0.04 })
-    kit.box('oak', [0.34, 3.2, 0.52], { at: [side * 1.16, 1.75, 0], bevel: 0.035, shade: 0.98 })
+    kit.box('walnut', [0.39, 3.2, 0.56], { at: [side * 1.16, 1.75, 0], bevel: 0.035, shade: 0.98 })
     for (const end of [-1, 1]) kit.box('darkOak', [0.16, 0.86, 0.16], { at: [side * 1.16, 0.55, end * 0.52], turn: [end * -0.72, 0, 0] })
+    // Bound feet, iron straps and pin heads pick out the load-bearing joints.
+    for (const y of [0.32, 2.48, 3.09]) {
+      kit.box('iron', [0.413, 0.14, 0.597], { at: [side * 1.16, y, 0], bevel: 0.016 })
+      kit.drum('brass', 0.055, 0.062, 0.055, { at: [side * 1.16, y, 0.304], turn: [Math.PI / 2, 0, 0], segments: 10 })
+    }
+    kit.box('darkOak', [0.5, 0.15, 0.628], { at: [side * 1.16, 3.254, 0], bevel: 0.025 })
+    kit.box('pale', [0.045, 1.61, 0.019], { at: [side * 1.16, 1.48, 0.281], bevel: 0.008 })
     // Rails for the bed
     kit.box('pale', [0.13, 0.11, 3.7], { at: [side * 0.56, 0.75, 1.05] })
     kit.box('darkOak', [0.15, 0.7, 0.15], { at: [side * 0.56, 0.35, 2.72] })
-    // Pegs that hold the beams between the posts
-    for (const y of [HEAD_BEAM, 3.12]) kit.drum('darkOak', 0.055, 0.055, 0.6, { at: [side * 1.16, y, 0.02], turn: [Math.PI / 2, 0, 0], segments: 10 })
+    kit.box('oak', [0.135, 0.148, 1.04], { at: [side * 0.56, 0.388, 2.34], turn: [-0.71, 0, 0] })
+    kit.box('iron', [0.162, 0.094, 0.158], { at: [side * 0.56, 0.084, 2.72] })
   }
   kit.box('oak', [2.1, 0.3, 0.44], { at: [0, 0.55, 0] })
   kit.box('darkOak', [1.3, 0.11, 0.13], { at: [0, 0.32, 2.72] })
@@ -56,7 +65,9 @@ export const pressBody = () => make((kit) => {
   kit.box('oak', [2.2, 0.44, 0.5], { at: [0, HEAD_BEAM, 0], bevel: 0.04, shade: 0.92 })
   kit.box('oak', [3.05, 0.34, 0.66], { at: [0, 3.38, 0], bevel: 0.05 })
   kit.box('darkOak', [2.65, 0.1, 0.56], { at: [0, 3.6, 0], bevel: 0.03 })
-  kit.box('oak', [2.1, 0.2, 0.36], { at: [0, 3.08, 0] })
+  kit.box('pale', [2.91, 0.045, 0.684], { at: [0, 3.484, 0] })
+  for (const y of [2.236, 2.72]) kit.drum('iron', 0.246, 0.25, 0.086, { at: [0, y, 0], bevel: 0.013 })
+  kit.box('darkOak', [1.84, 0.073, 0.062], { at: [0, HEAD_BEAM - 0.121, 0.234] })
   // Two arms that keep the platen level
   for (const side of [-1, 1]) kit.box('darkOak', [0.1, 0.72, 0.1], { at: [side * 0.42, 1.98, -0.16] })
   // A prop for the open frame
@@ -66,20 +77,22 @@ export const pressBody = () => make((kit) => {
 
 /** The screw, its box and the bar turn together. The origin is the axis at the height of the bar. */
 export const screw = () => make((kit) => {
-  kit.drum('pale', 0.115, 0.115, 1.2, { at: [0, 0.62, 0], segments: 18 })
-  const thread = new CatmullRomCurve3(Array.from({ length: 91 }, (_, i) => {
+  kit.drum('pale', 0.138, 0.138, 1.65, { at: [0, 0.843, 0], segments: 18 })
+  const thread = new CatmullRomCurve3(Array.from({ length: 120 }, (_, i) => {
     const turn = i * 0.42
-    return new Vector3(Math.sin(turn) * 0.125, 0.3 + i * 0.0101, Math.cos(turn) * 0.125)
+    return new Vector3(Math.sin(turn) * 0.147, 0.248 + i * 0.0118, Math.cos(turn) * 0.147)
   }))
-  kit.tube('oak', thread, 0.034, { segments: 260, sides: 6 })
-  kit.drum('iron', 0.2, 0.2, 0.08, { at: [0, 0.16, 0] })
+  kit.tube('walnut', thread, 0.043, { segments: 260, sides: 6 })
+  kit.drum('brass', 0.206, 0.206, 0.08, { at: [0, 0.16, 0] })
   kit.drum('oak', 0.19, 0.17, 0.27, { bevel: 0.03 })
   kit.drum('iron', 0.18, 0.18, 0.06, { at: [0, -0.15, 0] })
-  kit.lathe('pale', [[0, 0], [0.05, 0], [0.043, 0.5], [0.052, BAR.length - 0.4], [0.075, BAR.length - 0.3], [0.066, BAR.length - 0.05], [0, BAR.length]], { turn: [Math.PI / 2, 0, 0], segments: 12 })
+  kit.drum('iron', 0.08, 0.08, 0.3, { at: [0, 0, 0.298], turn: [Math.PI / 2, 0, 0] })
+  kit.lathe('pale', [[0, 0], [0.061, 0], [0.061, 0.5], [0.066, BAR.length - 0.4], [0.075, BAR.length - 0.3], [0.066, BAR.length - 0.05], [0, BAR.length]], { turn: [Math.PI / 2, 0, 0], segments: 12 })
 }, 12)
 
 /** The flat block that presses. The origin is its underside. */
 export const platen = () => make((kit) => {
+  kit.box('iron', [1.53, 0.054, 1.39], { at: [0, 0.027, 0], bevel: 0.01 })
   kit.box('darkOak', [1.5, 0.17, 1.36], { at: [0, 0.085, 0], bevel: 0.03, shade: 1.12 })
   kit.box('oak', [0.62, 0.09, 0.62], { at: [0, 0.21, 0] })
   kit.drum('iron', 0.11, 0.15, 0.1, { at: [0, 0.27, 0] })
@@ -145,6 +158,14 @@ export const foundry = () => make((kit) => {
   kit.within({ at: [POT[0] + 0.03, 0, POT[2]] }, () => {
     kit.box('brick', [1, 0.94, 0.95], { at: [0, 0.47, 0], bevel: 0.03 })
     kit.box('stone', [1.1, 0.1, 1.05], { at: [0, 0.97, 0], bevel: 0.03 })
+    // Wedge-shaped surround and a narrow grate frame the coals.
+    for (let i = 0; i < 9; i++) {
+      const a = i * Math.PI / 8
+      kit.box('sandstone', [0.108, 0.108, 0.092], { at: [0.28 * Math.cos(a), 0.52 + 0.28 * Math.sin(a), 0.49], turn: [0, 0, a], bevel: 0.012 })
+    }
+    for (const side of [-1, 1]) kit.box('sandstone', [0.11, 0.39, 0.09], { at: [side * 0.28, 0.32, 0.49] })
+    kit.box('iron', [0.61, 0.058, 0.166], { at: [0, 0.166, 0.544] })
+    for (let i = -2; i <= 2; i++) kit.box('iron', [0.022, 0.164, 0.03], { at: [i * 0.092, 0.245, 0.56], bevel: 0.008 })
     kit.box('dark', [0.46, 0.36, 0.03], { at: [0, 0.34, 0.475], bevel: 0 })
     kit.drum('dark', 0.23, 0.23, 0.03, { at: [0, 0.52, 0.475], turn: [Math.PI / 2, 0, 0], bevel: 0 })
     kit.lathe('iron', [[0, 0], [0.22, 0.02], [0.3, 0.12], [0.31, 0.27], [0.35, 0.29], [0.35, 0.32], [0.27, 0.32], [0.26, 0.2]], { at: [0, 1, 0] })
@@ -165,8 +186,8 @@ export const mould = (side: number) => make((kit) => {
 /** The bowl is at the origin. The handle reaches back to the caster. */
 export const ladle = () => make((kit) => {
   kit.lathe('iron', [[0, -0.07], [0.06, -0.06], [0.1, 0], [0.11, 0.03], [0.09, 0.03], [0.07, -0.02]], { segments: 14 })
-  kit.tube('iron', new CatmullRomCurve3([new Vector3(-0.06, 0.02, -0.07), new Vector3(-0.12, 0.12, -0.2), new Vector3(-0.2, 0.17, -0.42)]), 0.018, { segments: 12, sides: 6 })
-  kit.tube('oak', new CatmullRomCurve3([new Vector3(-0.19, 0.165, -0.38), new Vector3(-0.27, 0.19, -0.62)]), 0.034, { segments: 4, sides: 8 })
+  kit.tube('iron', new CatmullRomCurve3([new Vector3(0.06, 0.02, -0.07), new Vector3(0.14, 0.055, -0.2), new Vector3(0.226, 0.074, -0.34)]), 0.018, { segments: 12, sides: 6 })
+  kit.tube('oak', new CatmullRomCurve3([new Vector3(0.211, 0.072, -0.32), new Vector3(0.344, 0.088, -0.52)]), 0.034, { segments: 4, sides: 8 })
 }, 20)
 
 /** A wool-filled leather ball on a handle. The origin is where the hand holds it. */
@@ -198,16 +219,18 @@ export const furniture = () => make((kit) => {
     for (let i = 0; i < 8; i++) kit.box('paper', [1.08, 0.026, 1.02], { at: [Math.sin(i * 4) * 0.012, 0.81 + i * 0.028, Math.cos(i * 7) * 0.012], turn: [0, Math.sin(i * 9) * 0.02, 0], bevel: 0, shade: i % 2 ? 0.9 : 1 })
   })
   // Shelf with bound books
-  kit.box('oak', [2.3, 0.09, 0.42], { at: [4.6, 2.02, ROOM.back + 0.24] })
-  for (const x of [3.7, 5.5]) kit.box('darkOak', [0.09, 0.3, 0.3], { at: [x, 1.84, ROOM.back + 0.18], turn: [0.5, 0, 0] })
-  const books: [Look, number, number][] = [['red', 0.16, 0.5], ['leather', 0.2, 0.56], ['green', 0.13, 0.46], ['leather', 0.17, 0.52], ['parchment', 0.14, 0.49]]
-  let x = 3.7
-  for (const [name, width, height] of books) {
-    kit.box(name, [width, height, 0.36], { at: [x + width / 2, 2.07 + height / 2, ROOM.back + 0.26], bevel: 0.02 })
-    for (const y of [0.13, 0.36]) kit.box('brass', [width + 0.008, 0.02, 0.03], { at: [x + width / 2, 2.07 + y, ROOM.back + 0.43], bevel: 0 })
-    x += width + 0.015
-  }
-  for (let i = 0; i < 3; i++) kit.box((['green', 'red', 'leather'] as const)[i], [0.56 - i * 0.05, 0.12, 0.36], { at: [5.25, 2.13 + i * 0.12, ROOM.back + 0.26], turn: [0, i * 0.12 - 0.1, 0], bevel: 0.02 })
+  kit.within({ at: [-0.39, 0.486, 0] }, () => {
+    kit.box('oak', [2.3, 0.09, 0.42], { at: [4.6, 2.02, ROOM.back + 0.24] })
+    for (const x of [3.7, 5.5]) kit.box('darkOak', [0.09, 0.3, 0.3], { at: [x, 1.84, ROOM.back + 0.18], turn: [0.5, 0, 0] })
+    const books: [Look, number, number][] = [['red', 0.16, 0.5], ['leather', 0.2, 0.56], ['green', 0.13, 0.46], ['leather', 0.17, 0.52], ['parchment', 0.14, 0.49]]
+    let x = 3.7
+    for (const [name, width, height] of books) {
+      kit.box(name, [width, height, 0.36], { at: [x + width / 2, 2.07 + height / 2, ROOM.back + 0.26], bevel: 0.02 })
+      for (const y of [0.13, 0.36]) kit.box('brass', [width + 0.008, 0.02, 0.03], { at: [x + width / 2, 2.07 + y, ROOM.back + 0.43], bevel: 0 })
+      x += width + 0.015
+    }
+    for (let i = 0; i < 3; i++) kit.box((['green', 'red', 'leather'] as const)[i], [0.56 - i * 0.05, 0.12, 0.36], { at: [5.25, 2.13 + i * 0.12, ROOM.back + 0.26], turn: [0, i * 0.12 - 0.1, 0], bevel: 0.02 })
+  })
   // Barrel and firewood by the furnace
   kit.lathe('oak', [[0, 0], [0.3, 0], [0.37, 0.38], [0.31, 0.78], [0.27, 0.78], [0.26, 0.7], [0, 0.7]], { at: [5.95, 0, -2.3] })
   for (const [y, r] of [[0.16, 0.342], [0.6, 0.35]]) kit.drum('iron', r, r, 0.06, { at: [5.95, y, -2.3] })
@@ -224,22 +247,28 @@ export const room = () => make((kit) => {
   const depth = front - back
   const centre = (front + back) / 2
   kit.box('dado', [width + 0.6, 0.35, depth + 0.3], { at: [middle, -0.2, centre], bevel: 0.03, shade: 0.8 })
-  const boards = 15
+  const boards = 21
   for (let i = 0; i < boards; i++) kit.box('planks', [width / boards - 0.014, 0.07, depth + 0.24], { at: [left + (i + 0.5) * (width / boards), -0.025, centre], bevel: 0.012 })
 
   kit.box('plaster', [width + 0.6, height, 0.3], { at: [middle, height / 2, back - 0.15], bevel: 0.01, shade: 1 })
   /** Beams on a wall along x, seen from +z. */
   const timber = (length: number, posts: number[], windows: number[], braces: [number, number][]) => {
-    for (const y of [0.12, 1.42, 3, height - 0.13]) kit.box('darkOak', [length, y === 0.12 ? 0.24 : 0.17, 0.12], { at: [0, y, 0.05], bevel: 0.015 })
+    for (const y of [0.12, 1.42, 3, height - 0.13]) kit.box('darkOak', [length, y === 0.12 ? 0.24 : 0.12, 0.12], { at: [0, y, 0.05], bevel: 0.015 })
     for (const x of posts) kit.box('darkOak', [0.22, height - 0.1, 0.15], { at: [x, height / 2, 0.055], bevel: 0.02 })
     for (const [x, lean] of braces) kit.box('darkOak', [0.15, 1.52, 0.09], { at: [x, 0.78, 0.05], turn: [0, 0, lean], bevel: 0.012 })
     for (const x of windows) {
+      kit.box('sill', [1.68, 0.118, 0.29], { at: [x, 1.477, 0.128] })
+      kit.box('sill', [1.62, 0.12, 0.212], { at: [x, 2.964, 0.1] })
+      // Leaded diamonds under the centre crossbars.
+      for (const sign of [-1, 1]) for (let i = -3; i <= 3; i++) {
+        const offset = i * 0.34
+        const diagonal = Math.SQRT2 * (1.36 - Math.abs(offset))
+        kit.box('iron', [0.014, diagonal, 0.014], { at: [x + offset / 2, 2.21 + sign * offset / 2, 0.065], turn: [0, 0, sign * Math.PI / 4], bevel: 0 })
+      }
       kit.box('pane', [1.36, 1.36, 0.04], { at: [x, 2.21, 0.03], bevel: 0, shade: 1.05 })
       for (const side of [-1, 1]) {
-        kit.box('oak', [0.1, 1.5, 0.15], { at: [x + side * 0.7, 2.21, 0.07] })
         kit.box('oak', [1.5, 0.1, 0.15], { at: [x, 2.21 + side * 0.7, 0.07] })
-        kit.box('iron', [0.022, 1.36, 0.03], { at: [x + side * 0.34, 2.21, 0.06], bevel: 0 })
-        kit.box('iron', [1.36, 0.022, 0.03], { at: [x, 2.21 + side * 0.34, 0.06], bevel: 0 })
+        kit.box('sill', [0.098, 1.46, 0.182], { at: [x + side * 0.714, 2.21, 0.074] })
       }
       kit.box('oak', [0.08, 1.4, 0.1], { at: [x, 2.21, 0.07] })
       kit.box('oak', [1.4, 0.08, 0.1], { at: [x, 2.21, 0.07] })
@@ -265,8 +294,8 @@ export const town = () => make((kit) => {
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 260, uv.getY(i) * 220)
   kit.shape('ground', ground, { at: [0, -0.4, -20], shade: 1 })
   for (const [x, z, w, h, d] of [
-    [-13, -15, 5.5, 5.4, 7], [-20.5, -13, 6, 4.6, 7], [-28, -17, 6, 6, 8], [-1, -18, 5.5, 5.6, 7], [6, -15.5, 5.5, 4.7, 7], [13.5, -17, 6.5, 5.9, 8],
-    [21, -13, 6, 4.8, 7], [29, -18, 7, 6.2, 8], [-15, 0, 6, 4.8, 6], [-23, 3, 6, 5.6, 7], [17, 0, 6, 5, 6], [25, 3, 6, 5.6, 7], [-37, -24, 9, 7, 9], [37, -25, 9, 7, 9],
+    [-25, -30, 6, 4.8, 7], [-32, -26, 6, 4.2, 7], [-40, -30, 7, 5.6, 8], [1, -33, 5.5, 4.4, 7], [8, -29, 5.5, 3.8, 7], [15, -32, 6.5, 5, 8],
+    [22, -28, 6, 4.2, 7], [30, -32, 7, 5.4, 8], [-23, -13, 6, 4, 6], [-33, -9, 6, 4.8, 7], [23, -14, 6, 4.2, 6], [33, -9, 6, 4.8, 7], [-49, -24, 9, 6, 9], [40, -26, 9, 6, 9],
   ]) {
     kit.within({ at: [x, -0.4, z] }, () => {
       kit.box('plaster', [w, h, d], { at: [0, h / 2, 0], bevel: 0 })
@@ -278,7 +307,7 @@ export const town = () => make((kit) => {
       for (const y of [0.53, 0.98]) kit.box('darkOak', [w + 0.04, 0.2, 0.1], { at: [0, h * y, d / 2 + 0.04], bevel: 0 })
     })
   }
-  kit.within({ at: [-11, -0.4, -43] }, () => {
+  kit.within({ at: [-11, -0.4, -47], scale: 0.56 }, () => {
     kit.box('sandstone', [25, 11, 9], { at: [3, 5.5, 0], bevel: 0 })
     for (const side of [-1, 1]) kit.box('slate', [25.5, 0.4, 6.6], { at: [3, 12.9, side * 2.4], turn: [side * 0.72, 0, 0], bevel: 0 })
     // The great western tower and its companions
