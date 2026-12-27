@@ -1,0 +1,45 @@
+{
+  "intro": "Three marks in clay. Three of what? In Uruk, in what is now southern Iraq, people paired numbers with signs for goods. A storekeeper could read an account long after the person who made it had gone.",
+  "sections": [
+    {
+      "heading": "A city to feed",
+      "text": "By about 3200 BCE, Uruk was one of the largest cities in the world. Its temple households managed land, stored crops and issued rations to workers. Thousands of surviving clay tablets give us a glimpse of the bookkeeping behind the city."
+    },
+    {
+      "heading": "Can we read it?",
+      "text": "We can recognise many of the goods and work out quantities. But the earliest accounts often leave out verbs. We might know how much barley an entry concerns and still be unsure whether it came into a storehouse or went out."
+    },
+    {
+      "heading": "From accounts to speech",
+      "text": "Over centuries, scribes began using signs for the sounds of words too. That let them spell names and record more of a spoken language. In time people used cuneiform for letters, laws and stories. Writing also developed independently in other places, including China and Mesoamerica."
+    },
+    {
+      "heading": "About the model",
+      "text": "This enlarged tablet is a teaching example. One oval stands for one basket here. Actual scribes used several counting systems, and the same impression could mean different amounts depending on the goods. The last step compares two forms of the barley sign from different periods. The shapes in between illustrate how the two fit together. Their exact historical sequence is uncertain."
+    }
+  ],
+  "annotations": [
+    { "id": "clay", "title": "The clay tablet", "text": "A scribe shaped damp clay into a small cushion. A slip could be smoothed over while the surface was soft. As the clay dried, the record hardened." },
+    { "id": "reed", "title": "The stylus", "text": "A rounded end pressed into clay leaves a hollow. A pointed tip cuts a line. Later, scribes pressed the cut edge of a reed into the clay to make wedges." },
+    { "id": "grain", "title": "Measures of barley", "text": "A tablet could record quantities of grain for food or brewing. Barley was measured by volume. The baskets here stand for equal measures." },
+    { "id": "ear", "title": "An ear of barley", "text": "Look at the grains on either side of the stalk. A scribe could capture that shape with a few strokes. A sign that pictures a thing is called a pictograph." },
+    { "id": "temple", "title": "The White Temple", "text": "A whitewashed temple stood on a tall mud-brick platform above Uruk. The city’s great temple estates kept accounts of goods and labour." }
+  ],
+  "steps": [
+    { "title": "A delivery in Uruk", "text": "Three baskets of barley arrive. The grain will be gone by next season. What could someone leave behind to tell the next storekeeper what arrived?" },
+    { "title": "How much?", "text": "Press the round end of a stylus into fresh clay for each measure. The hollows tell us how much, but they leave one question unanswered." },
+    { "title": "Of what?", "text": "A pointed tip draws a stalk with grains on both sides. One sign identifies the whole delivery as barley. These early signs are called proto-cuneiform." },
+    { "title": "Read the tablet", "text": "Another scribe has left an account. Find the barley sign, then count the hollows beside it. How many measures of barley does it record?" },
+    { "title": "From lines to wedges", "text": "The long wedge stands where the stalk was. The six short wedges echo the grains. Readers could recognise barley even as the picture changed." }
+  ],
+  "sources": [
+    { "title": "The Origins of Writing, The Metropolitan Museum of Art", "url": "https://www.metmuseum.org/essays/the-origins-of-writing" },
+    { "title": "An account of barley and emmer, The Metropolitan Museum of Art", "url": "https://www.metmuseum.org/art/collection/search/327384" },
+    { "title": "Proto-Cuneiform Account-Books and Journals, Robert K. Englund", "url": "https://cdli.mpiwg-berlin.mpg.de/files-up/publications/englund2004a.pdf" },
+    { "title": "Barley signs in early texts and art, Thorkild Jacobsen, figure g", "url": "https://www.ub.edu/ipoa/wp-content/uploads/2021/08/1991AuOrJacobsen.pdf#page=9" },
+    { "title": "Cuneiform sign ŠE, Open Richly Annotated Cuneiform Corpus", "url": "https://oracc.museum.upenn.edu/osl/signlist/l0352/o0002831/" },
+    { "title": "Visible Language, edited by Christopher Woods, University of Chicago", "url": "https://isac.uchicago.edu/publications/visible-language-inventions-writing-ancient-middle-east-and-beyond" },
+    { "title": "White Temple and ziggurat, Uruk, Smarthistory", "url": "https://smarthistory.org/white-temple-and-ziggurat-uruk/" },
+    { "title": "Origins of writing, British Museum", "url": "https://www.britishmuseum.org/sites/default/files/2019-11/Origins-of-writing-support-notes-for-teachers_final.pdf" }
+  ]
+}

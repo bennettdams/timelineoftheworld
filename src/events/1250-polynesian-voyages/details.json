@@ -1,0 +1,42 @@
+{
+  "intro": "For days at sea, there is no land in sight. How do you know if you are still sailing in the right direction? In the late 1200s, the ancestors of Māori crossed thousands of kilometres of open Pacific from East Polynesia to settle Aotearoa New Zealand.",
+  "sections": [
+    {
+      "heading": "A compass held in memory",
+      "text": "Imagine a line all the way around the horizon. A navigator knew where dozens of stars would rise or set along that line. As one star climbed too high or slipped out of view, another took its place. A single night might call for seven to twelve different stars."
+    },
+    {
+      "heading": "When the sky disappears",
+      "text": "The wind can change while long waves from a distant stretch of ocean keep rolling in from the same direction. Before clouds hid the stars, a navigator could feel how those swells lifted the canoe. If one hull suddenly rose before the other, the canoe might have turned."
+    },
+    {
+      "heading": "Many voyages, many landings",
+      "text": "Different iwi (tribes) trace their ancestry to different waka and landing places. Families brought crops such as kūmara (sweet potato) to a land much cooler than their tropical island homes. Over generations their descendants developed a distinct Māori culture."
+    },
+    {
+      "heading": "What the model shows",
+      "text": "The dates are an estimate for early settlement. We do not know the exact tracks or departure islands. The line from the Society Islands shows one possible crossing. The canoe draws on later Tahitian designs. The sky, the angle of the swells and the coastline are simplified to let you practise steering."
+    }
+  ],
+  "annotations": [
+    { "id": "hulls", "title": "Two hulls, one waka", "text": "Beams lashed across two narrow hulls make a broad, stable platform. It can carry people and supplies for weeks at sea." },
+    { "id": "sail", "title": "A woven sail", "text": "Sailmakers dried long pandanus leaves, split them into strips and wove them into mats. Two wooden spars hold the sail open in a V." },
+    { "id": "crew", "title": "The navigator", "text": "Navigators learned star paths and remembered routes in stories and songs. From the deck they could watch the horizon and feel the direction of the swell." },
+    { "id": "stores", "title": "Water for the crossing", "text": "Gourds held drinking water. The crew could catch rain in the sail to refill them. Coconuts provided both food and drink." },
+    { "id": "paddle", "title": "Steering paddle", "text": "A long blade reaches deep into the water at the stern. Turning it steers the canoe. It also helps keep the wind from pushing the hulls sideways." }
+  ],
+  "steps": [
+    { "title": "Into the Pacific", "text": "Two hulls carry a crew, food and fresh water out of sight of land. How can the navigator keep this waka on course through the night?" },
+    { "title": "Steer by a star", "text": "Look along the right hull. The gold dashes show where it points. Line them up with the bright star low on the horizon." },
+    { "title": "Read the swell", "text": "Clouds hide the star. On this course each crest reached both bows together. Turn until the crossbeams line up with the crests again." },
+    { "title": "Birds at dusk", "text": "On another evening, terns fly back to their nests. Their flight gives the crew a direction to search. At last a ridge rises above the water." },
+    { "title": "Aotearoa", "text": "Voyagers from East Polynesia settled Aotearoa in the late 1200s. This possible crossing spans about 4,000 kilometres. The settlers were the ancestors of Māori." }
+  ],
+  "sources": [
+    { "title": "Canoe navigation, Rāwiri Taonui, Te Ara", "url": "https://teara.govt.nz/en/canoe-navigation/print" },
+    { "title": "Māori arrival and settlement, Te Ara", "url": "https://teara.govt.nz/en/history/page-1" },
+    { "title": "Māori origins and traditions, Te Ara", "url": "https://teara.govt.nz/en/maori/print" },
+    { "title": "Model tipaerua (sailing canoe), Museum of New Zealand Te Papa Tongarewa", "url": "https://collections.tepapa.govt.nz/object/648721" },
+    { "title": "Pacific migrations, Te Ara", "url": "https://teara.govt.nz/en/map/3614/pacific-migrations" }
+  ]
+}

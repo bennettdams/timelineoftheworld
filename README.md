@@ -2,7 +2,7 @@
 
 A website that shows the history of the entire world on one zoomable timeline. Every important event opens into its own interactive 3D scene, built to explain that event.
 
-> **Status:** first prototype. The timeline and eight events are built.
+> **Status:** first prototype. The timeline and ten events are built.
 
 ## Run it
 
@@ -21,9 +21,11 @@ You start with all of history on one screen. Zoom in, and eras split into centur
 
 Click an event and you enter a 3D scene you can move around in and interact with. The scene takes whatever form explains the event best:
 
+- **The birth of writing:** press a mark into clay for each measure of barley, trace the grain sign and try to read another storekeeper’s tablet.
 - **The Great Pyramid of Giza** opens into a cutaway. Follow a light from the north entrance through the passages to three chambers.
 - **The size of the Earth:** two rods, one noon. Bend the ground and watch a shadow appear in Alexandria, then turn its angle into the size of the planet.
 - **The fall of the Roman Republic** follows Caesar into the Senate on the Ides of March.
+- **The Polynesian voyages:** take the helm of a double-hulled canoe. Steer by a star, hold your course by the swell when clouds roll in and follow seabirds towards Aotearoa.
 - **The printing press:** step into Gutenberg's workshop and set your own words in metal type. Ink them, pull the bar and watch mirror writing turn into a readable page.
 - **The French Revolution:** the storming of the Bastille plays out in front of you.
 - **The steam engine:** the machine comes apart into an exploded view. Hover over a part to see what it does, or run the engine and watch steam being made and turned into motion.

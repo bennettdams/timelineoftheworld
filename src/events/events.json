@@ -1,5 +1,16 @@
 [
   {
+    "slug": "3200-bce-birth-of-writing",
+    "title": "The birth of writing",
+    "summary": "In Uruk, scribes press numbers and draw signs in clay to keep track of goods such as barley.",
+    "start": "-3200",
+    "approximate": true,
+    "importance": 1,
+    "category": "culture",
+    "place": "Uruk, Mesopotamia",
+    "sceneType": "live-diagram"
+  },
+  {
     "slug": "2580-bce-great-pyramid",
     "title": "The Great Pyramid of Giza",
     "summary": "Egyptian builders raise a tomb for King Khufu, with one chamber cut into the bedrock and two built into the pyramid above.",
@@ -31,6 +42,18 @@
     "importance": 1,
     "category": "politics",
     "place": "Rome, Italy",
+    "sceneType": "living-scene"
+  },
+  {
+    "slug": "1250-polynesian-voyages",
+    "title": "The Polynesian voyages",
+    "summary": "Guided by stars and ocean swells, the ancestors of Māori sail from East Polynesia to settle Aotearoa New Zealand.",
+    "start": "1250",
+    "end": "1300",
+    "approximate": true,
+    "importance": 1,
+    "category": "society",
+    "place": "South Pacific",
     "sceneType": "living-scene"
   },
   {
