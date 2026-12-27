@@ -25,7 +25,7 @@ type Props = SceneProps & Omit<StepPlayerProps, 'steps'> & {
   }
   sun: { from: Vector; color: string; strength: number }
   /** Distant things fade into this colour. */
-  haze: { color: string; near: number; far: number }
+  haze: { color: string; near: number; far: number; zenith?: string }
   /** Size of the area that receives shadows, and its centre. */
   shadowSize: number
   shadowCenter?: Vector
@@ -110,7 +110,7 @@ export function SceneFrame(props: Props) {
           />
           <SelectionContext value={{ titles, selectedId, hoveredId, onSelect: inspect, onHover: setHoveredId, hotspots }}>
             <CameraRig {...camera} haze={haze} />
-            <Sky horizon={haze.color} />
+            <Sky horizon={haze.color} zenith={haze.zenith} />
             <hemisphereLight args={['#e1efff', '#ffdec8', 1.55]} />
             <directionalLight position={[2, 4, -5]} intensity={1.05} color="#ffebce" />
             <primitive object={sunTarget} position={shadowCenter} />

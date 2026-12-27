@@ -200,6 +200,8 @@ a.marker:focus-visible .marker-label { outline: 3px solid #fff; outline-offset: 
 @media (width > 760px) and (height < 820px) {
   .timeline-header { top: max(16px, env(safe-area-inset-top)); }
   .timeline-header h1 { font-size: 46px; }
+}
+@media (width > 760px) and (height < 940px) {
   .timeline-events { --row-height: 56px; }
   .marker-label { padding-block: 4px; gap: 8px; }
   .marker-label img { width: 54px; height: 39px; }
@@ -283,6 +285,8 @@ a.marker:focus-visible .marker-label { outline: 3px solid #fff; outline-offset: 
   .timeline-guide { margin-top: 4px; }
   .timeline-guide strong { font-size: 16px; }
   .timeline-header p { font-size: 14px; }
+}
+@media (max-width: 760px) and (max-height: 900px) {
   .marker-title { font-size: 19px; }
   .marker-years { font-size: 14px; }
   .marker-label { padding-block: 4px; }

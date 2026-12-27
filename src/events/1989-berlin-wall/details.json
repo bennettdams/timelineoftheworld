@@ -1,0 +1,41 @@
+{
+  "intro": "On the evening of 9 November 1989, East Berliners heard on television that they could travel west. At the checkpoints the guards knew nothing about it. Thousands of people came to see for themselves. Before midnight they were walking into West Berlin.",
+  "sections": [
+    {
+      "heading": "A wall around West Berlin",
+      "text": "After the Second World War, the victorious powers divided Berlin into occupation sectors. Even after two German states emerged, people could still leave East Germany through Berlin. On 13 August 1961 the East German government began sealing off West Berlin with barbed wire. Walls soon followed. Families who lived a few streets apart could no longer visit freely."
+    },
+    {
+      "heading": "What changed that autumn?",
+      "text": "In 1989, East Germans were leaving in large numbers through other countries in Eastern Europe. At home, demonstrators filled the streets demanding change. Under pressure, the government drew up new rules that would let people apply for visas for private trips. Then a reporter asked when the rules would take effect."
+    },
+    {
+      "heading": "The first people through",
+      "text": "At about 9:20 pm, guards at Bornholmer Straße tried to thin the crowd by letting a few people out. Without telling them, they stamped their passports invalid, treating a visit as permanent departure. Still more people arrived. Once the guards lifted the barrier, about 20,000 people crossed the bridge in an hour."
+    },
+    {
+      "heading": "What the miniature brings together",
+      "text": "The television shows a detail of the press conference. The crossing follows events at Bornholmer Straße. The painted Wall and the people standing on it recall celebrations elsewhere in Berlin, including at the Brandenburg Gate. A crossing there opened only on 22 December. The last view compares the same street across years."
+    }
+  ],
+  "annotations": [
+    { "id": "broadcast", "title": "The live broadcast", "text": "Günter Schabowski had a written announcement about travel. His answer about when it took effect went out live. At 8 pm West German television led with news that the border was open." },
+    { "id": "wall", "title": "The concrete Wall", "text": "The border ran for 155 km around West Berlin. People could paint the western face. On the other side, a guarded strip separated East Berliners from this wall. Freiheit means freedom." },
+    { "id": "tower", "title": "The watchtower", "text": "Guards watched the strip between the outer wall and an inner barrier. At night, lamps lit the ground and the white inner faces of the walls made a moving shadow easy to spot." },
+    { "id": "barrier", "title": "The checkpoint barrier", "text": "The guards at Bornholmer Straße kept calling their superiors. With thousands waiting and no order to open, the officers at the crossing decided to let everyone through." },
+    { "id": "stones", "title": "Two rows of stones", "text": "In central Berlin, a double line of cobblestones traces about 20 km of the former Wall. It crosses roads and pavements where concrete once cut the street in two." }
+  ],
+  "steps": [
+    { "time": "6:57 pm", "title": "“Immediately”", "text": "At a televised press conference, Günter Schabowski announces new travel rules too soon. When do they start? As far as he knows, he says, immediately." },
+    { "time": "After 8 pm", "title": "At the checkpoint", "text": "East Berliners come to Bornholmer Straße to cross into West Berlin. The guards have no new orders. They let a few people out, but the crowd keeps growing." },
+    { "time": "About 11:30 pm", "title": "Up goes the barrier", "text": "The guards stop checking passports. Thousands walk across the Bösebrücke into West Berlin, where people are waiting to welcome them." },
+    { "time": "Overnight", "title": "On top of the Wall", "text": "Other checkpoints open. Near the Brandenburg Gate, people climb onto the Wall and celebrate. The concrete is still standing." },
+    { "time": "From 1990", "title": "One city", "text": "Crews tear down most of the inner-city Wall in 1990. Switch between the two views and follow the double line of stones across the street." }
+  ],
+  "sources": [
+    { "title": "Berlin after 1945, City of Berlin", "url": "https://www.berlin.de/en/history/8481782-8619314-berlin-after-1945.en.html" },
+    { "title": "Opening and fall of the Berlin Wall, City of Berlin", "url": "https://www.berlin.de/en/history/8482274-8619314-opening-and-fall-of-the-berlin-wall.en.html" },
+    { "title": "The Berlin Wall, Berlin Wall Foundation", "url": "https://www.stiftung-berliner-mauer.de/en/topics/berlin-wall" },
+    { "title": "On the Wall at the Brandenburg Gate, German Historical Museum", "url": "https://www.dhm.de/archiv/ausstellungen/menschen-orte-zeiten-2010/1989.html" }
+  ]
+}

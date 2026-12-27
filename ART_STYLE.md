@@ -52,6 +52,6 @@ These are the small images displayed during startup. The site crops them to matc
 | --- | --- | --- |
 | ![Steam engine](src/events/1712-steam-engine/poster.webp) | ![The Bastille](src/events/1789-french-revolution/poster.webp) | ![Apollo 11 on the launch pad in Florida](src/events/1969-moon-landing/poster.webp) |
 
-| 1969 · Internet |
-| --- |
-| ![ARPANET](src/events/1969-internet/poster.webp) |
+| 1969 · Internet | 1989 · Fall of the Berlin Wall |
+| --- | --- |
+| ![ARPANET](src/events/1969-internet/poster.webp) | ![A televised announcement beside the painted Wall and a closed checkpoint](src/events/1989-berlin-wall/poster.webp) |

@@ -106,5 +106,15 @@
     "category": "technology",
     "place": "Los Angeles, USA",
     "sceneType": "live-diagram"
+  },
+  {
+    "slug": "1989-berlin-wall",
+    "title": "The fall of the Berlin Wall",
+    "summary": "After a surprise announcement on television, East Berliners gather at the checkpoints. By midnight, thousands are walking into West Berlin.",
+    "start": "1989-11-09",
+    "importance": 1,
+    "category": "politics",
+    "place": "Berlin, Germany",
+    "sceneType": "living-scene"
   }
 ]
