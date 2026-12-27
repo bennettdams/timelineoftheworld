@@ -23,6 +23,9 @@ export const loadDetails = (slug: string) => details[`./${slug}/details.json`]()
 const posters = import.meta.glob<string>('./*/poster.webp', { eager: true, import: 'default', query: '?url' })
 export const posterFor = (slug: string) => posters[`./${slug}/poster.webp`]
 
+const thumbnails = import.meta.glob<string>('./*/thumbnail.webp', { eager: true, import: 'default', query: '?no-inline' })
+export const thumbnailFor = (slug: string) => thumbnails[`./${slug}/thumbnail.webp`]
+
 const loaded = new Map<string, ComponentType<SceneProps>>()
 export const loadedScene = (slug: string) => loaded.get(slug)
 

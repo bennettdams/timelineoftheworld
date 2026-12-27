@@ -72,7 +72,7 @@ export function Pacific({ position, playing }: { position: RefObject<number>; pl
           <meshBasicMaterial ref={spray} color="#e5faff" transparent />
         </mesh>
         <group ref={craft}>
-          <Part id="columbia" labelAt={[1.61, 0.85, 0]}>
+          <Part id="columbia" hotspot labelAt={[1.61, 0.85, 0]}>
             <Built parts={capsule()} looks={looks} />
           </Part>
           <group ref={chutes} position-y={1.22}>

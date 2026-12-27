@@ -35,7 +35,7 @@ export function Press({ position, page }: { position: RefObject<number>; page: P
 
   return (
     <>
-      <Part id="press" labelAt={[0, 3.95, 0.3]}>
+      <Part id="press" hotspot labelAt={[0, 3.95, 0.3]}>
         <Built parts={built.body} looks={LOOKS} />
         <group ref={screw}><Built parts={built.screw} looks={LOOKS} /></group>
         <group ref={platen}><Built parts={built.platen} looks={LOOKS} /></group>

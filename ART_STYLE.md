@@ -30,10 +30,11 @@ Use [carvedHead](src/scene/character.ts) for the shared profiles. It faces +z wi
 ## Building the next scene
 
 1. Pass the event props through [SceneFrame](src/scene/SceneFrame.tsx). It supplies the shared miniature lighting and sky. Configure the camera, sun, haze and shadow bounds for the subject. Keep the main action in the middle and leave space above the caption fade.
-2. Build repeated shapes with [Kit](src/scene/kit.ts) and `BuiltMany`. Use `Surface` for shared lighting and [finishes](src/scene/finishes.ts) for small tiled patterns. Use `Part` for selectable objects. Test the silhouette, hover, selection and motion before adding more detail.
+2. Build repeated shapes with [Kit](src/scene/kit.ts) and `BuiltMany`. Use `Surface` for shared lighting and [finishes](src/scene/finishes.ts) for small tiled patterns. Use `Part` for selectable objects. Mark one or two well-separated parts with `hotspot` to show a button at `labelAt`, or supply `hotspot={[x, y, z]}` for a separate anchor. Test the silhouette, hover, selection and motion before adding more detail.
 3. Reuse costly, immutable geometry with [cachedModel](src/scene/model.ts). Keep the camera, playback, selections and simulation state local to each visit. Avoid large texture downloads, environment maps and chains of full-screen effects.
 4. Run `npm run dev`, open the event with `?poster` appended to its URL and click **Save poster**. Use a wide desktop window. Save the WebP as `src/events/<slug>/poster.webp`. Repeat whenever the opening frame changes. The export includes extra scenery for responsive cropping. Leave it uncropped.
-5. Check the production build with `npm run build` and `npm run preview`. Open the timeline without touching a marker. Its network requests should include no scene code or posters. Click an event, return and repeat. Check the time to the preview separately from the time until the scene responds to a drag. Also open the URL directly and check a phone-sized viewport with reduced motion.
+5. In the event directory, run `cwebp -resize 216 108 -q 82 poster.webp -o thumbnail.webp` for the timeline. Check the subject at card size.
+6. Check the production build with `npm run build` and `npm run preview`. Open the timeline without touching a marker. Its network requests should include only thumbnails for scenes, with no scene code or full posters. Click an event, return and repeat. Check the time to the preview separately from the time until the scene responds to a drag. Also open the URL directly and check a phone-sized viewport with reduced motion.
 
 ## Current opening frames
 

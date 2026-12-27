@@ -160,7 +160,7 @@ function Site({ id, playing }: { id: SiteId; playing: boolean }) {
   return (
     <group position={at}>
       <Contact at={[offset / 2, 0.008, 0.03]} size={[4.7, 2.35]} opacity={0.55} />
-      <Part id={id} position={[offset, 0, 0]} labelAt={[0, 2.45, 0]}>
+      <Part id={id} hotspot position={[offset, 0, 0]} labelAt={[0, 2.45, 0]}>
         <Built parts={machines} looks={LOOKS} />
       </Part>
       <Part id="imp" labelAt={[0, 1.89, 0]}>

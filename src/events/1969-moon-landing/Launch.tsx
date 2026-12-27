@@ -263,7 +263,7 @@ export function Launch({ position }: { position: RefObject<number> }) {
         <Exhaust position={position} />
       </group>
       <group ref={rocket}>
-        <Part id="saturn" labelAt={[1.57, 6.92, 0]}>
+        <Part id="saturn" hotspot labelAt={[1.57, 6.92, 0]}>
           <group ref={stage}><Built parts={first} looks={paint} /></group>
           <Built parts={second} looks={paint} />
         </Part>

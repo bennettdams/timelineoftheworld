@@ -39,6 +39,7 @@ export function panView({ from, to }: View, fraction: number): View {
 }
 
 export const isFullView = (view: View) => view.to - view.from > maxSpan() * 0.999
+export const isClosestView = (view: View) => view.to - view.from <= MIN_SPAN + 1e-9
 
 /** Rounded for the URL: precise enough to restore the view, short enough to read. */
 export function toSearch(view: View) {

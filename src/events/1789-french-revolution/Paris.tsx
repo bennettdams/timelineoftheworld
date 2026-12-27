@@ -51,7 +51,7 @@ export function Paris() {
         <BuiltMany key={i} parts={parts} copies={copies} looks={LOOKS} castShadow={i < 4} />
       ))}
       <Trees copies={city.trees} />
-      <Part id="fortress" labelAt={[0, 6.7, -2]}>
+      <Part id="fortress" hotspot labelAt={[0, 6.7, -2]}>
         <BuiltMany parts={city.tower} copies={city.towers} looks={LOOKS} />
         <Built parts={city.walls} looks={LOOKS} />
       </Part>

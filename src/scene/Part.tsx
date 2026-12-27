@@ -1,6 +1,6 @@
 import { Html } from '@react-three/drei'
 import { useFrame, type ThreeElements, type ThreeEvent } from '@react-three/fiber'
-import { createContext, use, useMemo, useRef } from 'react'
+import { createContext, use, useLayoutEffect, useMemo, useRef } from 'react'
 import type { Group, Object3D, Side } from 'three'
 import { HighlightContext } from './highlight'
 import { Surface } from './Surface'
@@ -11,6 +11,7 @@ type Selection = {
   hoveredId: string | null
   onSelect: (id: string | null) => void
   onHover: (id: string | null) => void
+  hotspots: Map<Object3D, string>
 }
 
 export const SelectionContext = createContext<Selection>({
@@ -19,6 +20,7 @@ export const SelectionContext = createContext<Selection>({
   hoveredId: null,
   onSelect: () => {},
   onHover: () => {},
+  hotspots: new Map(),
 })
 
 type PartProps = Omit<ThreeElements['group'], 'id'> & {
@@ -26,11 +28,21 @@ type PartProps = Omit<ThreeElements['group'], 'id'> & {
   id: string
   /** Where the name appears on hover, relative to the part. */
   labelAt?: [number, number, number]
+  /** Mark a few well-separated parts visitors can discover before hovering. */
+  hotspot?: boolean | [number, number, number]
 }
 
 /** A group the user can hover over and select. Use <Surface> or <Paint> for its materials, so it lights up on hover and selection. */
-export function Part({ id, labelAt, children, ...props }: PartProps) {
-  const { titles, selectedId, hoveredId, onSelect, onHover } = use(SelectionContext)
+export function Part({ id, labelAt, hotspot, children, ...props }: PartProps) {
+  const { titles, selectedId, hoveredId, onSelect, onHover, hotspots } = use(SelectionContext)
+  const anchor = useRef<Group>(null)
+  const marked = !!hotspot
+  useLayoutEffect(() => {
+    const point = anchor.current
+    if (!point) return
+    hotspots.set(point, id)
+    return () => { hotspots.delete(point) }
+  }, [hotspots, id, marked])
   const hovered = hoveredId === id
   const selected = selectedId === id
   return (
@@ -50,6 +62,7 @@ export function Part({ id, labelAt, children, ...props }: PartProps) {
       }}
     >
       <HighlightContext value={selected ? 1 : hovered ? 0.6 : 0}>{children}</HighlightContext>
+      {hotspot && <group ref={anchor} position={hotspot === true ? labelAt : hotspot} />}
       {hovered && <WhileShown onHidden={() => onHover(null)} />}
       {labelAt && (hovered || selected) && (
         <Html position={labelAt} center zIndexRange={[5, 0]} className="part-label">
@@ -70,7 +83,7 @@ function WhileShown({ onHidden }: { onHidden: () => void }) {
 }
 
 /** The pointer also finds hidden objects. They should not react. */
-function isShown(object: Object3D | null): boolean {
+export function isShown(object: Object3D | null): boolean {
   return !object || (object.visible && isShown(object.parent))
 }
 

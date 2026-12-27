@@ -247,7 +247,7 @@ function Engine({ apart, playing, speed, step, phase, position, stopAt, onStep, 
 
       <Exploded by={[-0.5, 0, 1.4]}>
         <Contact at={[-ARM, 0.042, 0]} size={[5.2, 4.6]} />
-        <Part id="boiler" position={[-ARM, 0, 0]} labelAt={[0, 1.7, 1.25]}>
+        <Part id="boiler" hotspot position={[-ARM, 0, 0]} labelAt={[0, 1.7, 1.25]}>
           <Built parts={built.boiler} looks={LOOKS} />
           <Embers parts={built.embers} playing={playing} />
           <Fire playing={playing} />
@@ -310,7 +310,7 @@ function Engine({ apart, playing, speed, step, phase, position, stopAt, onStep, 
 
       <Exploded by={[0, 0.9, 0]}>
         <group ref={beam} position={[0, PIVOT_Y, 0]}>
-          <Part id="beam" labelAt={[0, 0.95, 0.5]}>
+          <Part id="beam" hotspot labelAt={[0, 0.95, 0.5]}>
             <Built parts={built.beam} looks={LOOKS} />
           </Part>
         </group>

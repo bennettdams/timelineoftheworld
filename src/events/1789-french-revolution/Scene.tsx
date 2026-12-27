@@ -173,7 +173,7 @@ function Crowd({ step, playing }: { step: number; playing: boolean }) {
     [step],
   )
   return (
-    <Part id="crowd" labelAt={[0, 1.6, step === GATHER ? 14 : 5.5]}>
+    <Part id="crowd" hotspot labelAt={[0, 1.6, step === GATHER ? 14 : 5.5]}>
       <People
         count={190}
         seed={1789}

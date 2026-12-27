@@ -59,7 +59,7 @@ function Station({ sender, position, running }: { sender: boolean; position: Clo
       </Part>
       <group position={[side * 3.64, 0, 0.88]} rotation-y={-side * 0.22}>
         <Contact at={[0, 0.008, 0]} size={[6.5, 5.96]} opacity={0.75} />
-        <Part id={site} labelAt={[0, 4.86, -1.6]}>
+        <Part id={site} hotspot={[0, 3.2, -1.6]} labelAt={[0, 4.86, -1.6]}>
           <Built parts={teleprinter()} looks={sender ? finishes : orange} />
           <Keyboard position={position} sender={sender} />
           <Printout position={position} sender={sender} />

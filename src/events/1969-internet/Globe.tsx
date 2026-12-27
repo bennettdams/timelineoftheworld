@@ -409,7 +409,7 @@ function Relay({ position, view }: { position: Clock; view: RefObject<View> }) {
   })
   return (
     <group ref={body} position={onGlobe(RELAY, RELAY_HEIGHT + 0.03)} quaternion={turn}>
-      <Part id="relay" labelAt={[0, 0.85, 0]} rotation-y={0.35}>
+      <Part id="relay" hotspot labelAt={[0, 0.85, 0]} rotation-y={0.35}>
         <Built parts={satellite()} looks={metal} castShadow={false} />
       </Part>
     </group>
@@ -439,7 +439,7 @@ function CableShip({ position, view }: { position: Clock; view: RefObject<View> 
   })
   return (
     <group ref={body}>
-      <Part id="ship" labelAt={[0, 1.2, 0]}>
+      <Part id="ship" hotspot labelAt={[0, 1.2, 0]}>
         <group position-z={0.95}><Built parts={ship()} looks={metal} /></group>
       </Part>
     </group>

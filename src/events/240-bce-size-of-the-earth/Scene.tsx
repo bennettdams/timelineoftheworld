@@ -329,14 +329,14 @@ function World({ position, step, running, close, curve, showDistance, onStep, on
     <>
       <group ref={model}>
         <Built parts={models.ground.parts} looks={looks} />
-        <Part id="well" labelAt={[0, 0.75, 0]}>
+        <Part id="well" hotspot labelAt={[0, 0.75, 0]}>
           <Built parts={models.well.parts} looks={looks} castShadow={false} />
           <mesh ref={beam} position={[0, (4 - WELL_DEPTH) / 2 + 0.05, -0.02]} raycast={() => null}>
             <cylinderGeometry args={[0.27, 0.27, 4 + WELL_DEPTH, 24, 1, true]} />
             <meshBasicMaterial color="#fff0b0" map={glow} transparent opacity={0.5} depthWrite={false} />
           </mesh>
         </Part>
-        <Part id="alexandria" labelAt={[-LENGTH + 1.4, 0.4, -1.6]}>
+        <Part id="alexandria" hotspot labelAt={[-LENGTH + 1.4, 0.4, -1.6]}>
           <Built parts={models.alexandria.parts} looks={looks} />
         </Part>
         <Part id="distance"><Built parts={models.distance.parts} looks={looks} castShadow={false} /></Part>

@@ -2,6 +2,8 @@ import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Object3D, Vector3, type Fog } from 'three'
+import { hasLearned, remember } from '../discovery'
+import { ProjectHotspots } from './Hotspots'
 import { SelectionContext } from './Part'
 import { ScenePoster } from './SceneMessage'
 import { StepPlayer, type StepPlayerProps } from './StepPlayer'
@@ -42,6 +44,21 @@ export function SceneFrame(props: Props) {
   const [sunTarget] = useState(() => new Object3D())
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
+  const [hotspots] = useState(() => new Map<Object3D, string>())
+  const layer = useRef<HTMLDivElement>(null)
+  const [showSpots, setShowSpots] = useState(true)
+  const [teachDrag, setTeachDrag] = useState(() => !hasLearned('rotate'))
+  const [teachParts, setTeachParts] = useState(() => !hasLearned('inspect'))
+  const press = useRef<{ x: number; y: number } | null>(null)
+  const showMarkers = ready && showSpots && !selectedId
+
+  function inspect(id: string | null) {
+    if (id) {
+      remember('inspect')
+      setTeachParts(false)
+    }
+    onSelect(id)
+  }
   // Cap fill rate on small screens. Slow computers get fewer pixels, see below.
   const [fine] = useState(() => !window.matchMedia('(pointer: coarse), (max-width: 760px)').matches)
   const sharpest = Math.min(window.devicePixelRatio, fine ? 1.75 : 1.5)
@@ -59,7 +76,22 @@ export function SceneFrame(props: Props) {
 
   return (
     <div className="scene" data-hovering={hoveredId !== null}>
-      <div className="scene-view" data-ready={ready}>
+      <div
+        className="scene-view"
+        data-ready={ready}
+        onPointerDownCapture={e => {
+          if (teachDrag && e.target instanceof HTMLCanvasElement && e.isPrimary) press.current = { x: e.clientX, y: e.clientY }
+        }}
+        onPointerMoveCapture={e => {
+          const start = press.current
+          if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) return
+          press.current = null
+          remember('rotate')
+          setTeachDrag(false)
+        }}
+        onPointerUpCapture={() => { press.current = null }}
+        onPointerCancelCapture={() => { press.current = null }}
+      >
         <Canvas
           flat
           shadows="percentage"
@@ -67,7 +99,7 @@ export function SceneFrame(props: Props) {
           gl={{ antialias: true, powerPreference: 'high-performance' }}
           camera={{ position: camera.position, fov: camera.fov ?? 32, near: 0.5, far: 900 }}
           onPointerMissed={() => onSelect(null)}
-          aria-label="3D scene. Everything in it is also described in the text."
+          aria-label="Interactive 3D scene. Drag to rotate or choose a part from the list."
           role="img"
         >
           <PerformanceMonitor
@@ -76,7 +108,7 @@ export function SceneFrame(props: Props) {
             onDecline={() => setSharpness((value) => Math.max(0.55, value - 0.15))}
             onIncline={() => setSharpness((value) => Math.min(1, value + 0.15))}
           />
-          <SelectionContext value={{ titles, selectedId, hoveredId, onSelect, onHover: setHoveredId }}>
+          <SelectionContext value={{ titles, selectedId, hoveredId, onSelect: inspect, onHover: setHoveredId, hotspots }}>
             <CameraRig {...camera} haze={haze} />
             <Sky horizon={haze.color} />
             <hemisphereLight args={['#e1efff', '#ffdec8', 1.55]} />
@@ -98,14 +130,48 @@ export function SceneFrame(props: Props) {
               />
             </directionalLight>
             {children}
+            {showMarkers && <ProjectHotspots layer={layer} />}
             {import.meta.env.DEV && new URLSearchParams(location.search).has('poster') && <PosterExport />}
             {!ready && <Ready onReady={setReady} />}
           </SelectionContext>
         </Canvas>
         {!ready && <ScenePoster slug={props.slug} />}
         {overlay}
+        {showMarkers && (
+          <div className="hotspots" ref={layer} data-teach={teachParts}>
+            {details.annotations.map(({ id, title }) => (
+              <button
+                key={id}
+                value={id}
+                hidden
+                type="button"
+                aria-label={`Inspect ${title}`}
+                title={title}
+                onClick={() => inspect(id)}
+              >
+                <span aria-hidden="true">+</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
+      {ready && (
+        <div className="scene-guide">
+          <span>
+            <svg data-teach={teachDrag} aria-hidden="true" width="23" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8 14C-4 12 0 5 12 5s16 7 3 9m3-4-4 4 5 3" />
+            </svg>
+            Drag to rotate
+          </span>
+          <span className="hint-mouse scene-zoom">Scroll to zoom</span>
+          <span className="hint-mouse">Click objects to explore</span>
+          <span className="hint-touch">Tap objects to explore</span>
+          <button type="button" aria-pressed={showSpots} onClick={() => setShowSpots(!showSpots)}>
+            <span aria-hidden="true">+</span> Hotspots
+          </button>
+        </div>
+      )}
       <div className="scene-panel">
         <div className="scene-info">
           <div className="caption" aria-live={playing ? 'off' : 'polite'}>

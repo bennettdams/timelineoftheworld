@@ -243,12 +243,12 @@ function Landing({ position, apart, reduced }: LandingProps) {
       <Contact at={[0, 0.006, 0]} size={[6, 6]} opacity={0.32} />
       <group ref={ship}>
         <group ref={cabin}>
-          <Part id="cabin" labelAt={[0, 5.87, 1.4]}>
+          <Part id="cabin" hotspot labelAt={[0, 5.87, 1.4]}>
             <Built parts={built.cabin} looks={looks} />
           </Part>
         </group>
         <group ref={base}>
-          <Part id="base" labelAt={[-1.42, 2.17, 1.59]}>
+          <Part id="base" hotspot labelAt={[-1.42, 2.17, 1.59]}>
             <Built parts={built.base} looks={looks} />
           </Part>
         </group>

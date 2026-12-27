@@ -79,14 +79,14 @@ export default function Scene(props: SceneProps) {
         <Contact at={[0, floor + 0.01, exterior ? 0 : -2.8]} size={[17, exterior ? 17 : 10]} opacity={0.75} />
         <Built parts={model.base} looks={looks} />
         {exterior && <group rotation-y={Math.PI}><Built parts={model.base} looks={looks} /></group>}
-        <Part id="casing" labelAt={[-2.2, 3.7, -0.5]}>
+        <Part id="casing" hotspot labelAt={[-2.2, 3.7, -0.5]}>
           <Built parts={model.casing} looks={looks} />
           {exterior && <group rotation-y={Math.PI}><Built parts={model.casing} looks={looks} /></group>}
         </Part>
         {!exterior && (
           <>
             <Part id="core" labelAt={[0, 4.4, 0.2]}><Built parts={model.core} looks={looks} /></Part>
-            <Part id="lower" labelAt={[0.29, -0.6, 0.2]}><Built parts={model.lower} looks={looks} /></Part>
+            <Part id="lower" hotspot labelAt={[0.29, -0.6, 0.2]}><Built parts={model.lower} looks={looks} /></Part>
             <Part id="middle" labelAt={[0, 0.32, 0.2]}><Built parts={model.middle} looks={looks} /></Part>
             <Part id="gallery" labelAt={[-1, 2, 0.2]}><Built parts={model.gallery} looks={looks} /></Part>
             <Part id="upper" labelAt={[0.9, 3.1, 0.2]}><Built parts={model.upper} looks={looks} /></Part>

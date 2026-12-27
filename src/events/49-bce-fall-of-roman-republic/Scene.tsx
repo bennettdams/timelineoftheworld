@@ -129,8 +129,8 @@ function Rome() {
     <>
       <Built parts={rome.outside} looks={LOOKS} />
       <Trees copies={rome.trees} />
-      <Part id="hall" labelAt={[1, 5.6, -5.6]}><Built parts={rome.hall} looks={LOOKS} /></Part>
-      <Part id="statue" labelAt={[STATUE.x, 4.9, STATUE.z]}>
+      <Part id="hall" hotspot labelAt={[1, 5.6, -5.6]}><Built parts={rome.hall} looks={LOOKS} /></Part>
+      <Part id="statue" hotspot labelAt={[STATUE.x, 4.9, STATUE.z]}>
         <Built parts={rome.pedestal} looks={LOOKS} />
         <group position={[STATUE.x, STATUE.top, STATUE.z]} rotation-y={Math.PI / 2} scale={1.72}>
           {(['toga', 'stripe', 'skin', 'skirt', 'hem'] as const).map((piece) => (

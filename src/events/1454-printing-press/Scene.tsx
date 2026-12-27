@@ -164,7 +164,7 @@ function Workshop({ position, words }: { position: RefObject<number>; words: str
       <Contact at={[CASE[0], 0.02, CASE[2]]} size={[2.2, 3.4]} />
       <Contact at={[-2.75, 0.02, 2.95]} size={[1.6, 1.5]} />
       <Contact at={[PILE[0], 0.02, PILE[2]]} size={[2, 1.9]} />
-      <Part id="type-case" labelAt={[CASE[0], 2.5, CASE[2]]}><Built parts={built.typeCase} looks={LOOKS} /></Part>
+      <Part id="type-case" hotspot labelAt={[CASE[0], 2.5, CASE[2]]}><Built parts={built.typeCase} looks={LOOKS} /></Part>
       <Foundry key={String(fontReady)} position={position} letter={letter} />
       <Press position={position} page={page} />
       <Sheets position={position} page={page} />

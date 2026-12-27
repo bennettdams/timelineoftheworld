@@ -121,7 +121,7 @@ export function Flight({ position, home }: { position: RefObject<number>; home: 
           <meshBasicMaterial color="#ffc65b" />
         </mesh>
         <group ref={ship} scale={0.43}>
-          <Part id="columbia" labelAt={[2, 0, 0]}>
+          <Part id="columbia" hotspot labelAt={[2, 0, 0]}>
             <Built parts={capsule()} looks={looks} castShadow={false} />
             <group ref={serviceModule}><Built parts={service()} looks={looks} castShadow={false} /></group>
           </Part>
