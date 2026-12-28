@@ -25,7 +25,7 @@ function phaseAt(t: number) {
 const target: [number, number, number] = [0, 1.94, 0]
 const opening: [number, number, number] = [1.65, 4.8, 15.92]
 const center = new Vector3(...target)
-const clay = { tint: '#d58b57', tile: 1, gloss: 0.02 }
+const clay = { tint: '#d58b57', tile: 1, finish: 'clay' } as const
 type Practice = { kind: 'press'; count: number } | { kind: 'draw'; count: number; trace: number }
 
 function instruction(practice: Practice | null, answer: number | null, mystery: number) {

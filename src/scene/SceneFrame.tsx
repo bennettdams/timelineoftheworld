@@ -1,7 +1,7 @@
 import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Object3D, Vector3, type Fog } from 'three'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Object3D, Vector3, type DirectionalLight, type Fog } from 'three'
 import { hasLearned, remember } from '../discovery'
 import { ProjectHotspots } from './Hotspots'
 import { SelectionContext } from './Part'
@@ -23,7 +23,9 @@ type Props = SceneProps & Omit<StepPlayerProps, 'steps'> & {
     lowest?: number
     fov?: number
   }
-  sun: { from: Vector; color: string; strength: number }
+  sun: { from: Vector; color: string; strength: number; ref?: RefObject<DirectionalLight | null> }
+  /** Override the sky and bounced light for interiors. */
+  fill?: ReactNode
   /** Distant things fade into this colour. */
   haze: { color: string; near: number; far: number; zenith?: string }
   /** Size of the area that receives shadows, and its centre. */
@@ -111,10 +113,13 @@ export function SceneFrame(props: Props) {
           <SelectionContext value={{ titles, selectedId, hoveredId, onSelect: inspect, onHover: setHoveredId, hotspots }}>
             <CameraRig {...camera} haze={haze} />
             <Sky horizon={haze.color} zenith={haze.zenith} />
-            <hemisphereLight args={['#e1efff', '#ffdec8', 1.55]} />
-            <directionalLight position={[2, 4, -5]} intensity={1.05} color="#ffebce" />
+            {props.fill ?? <>
+              <hemisphereLight args={['#cedbff', '#f4c6cf', 1.48]} />
+              <directionalLight position={[2, 4, -5]} intensity={0.88} color="#ffe7c2" />
+            </>}
             <primitive object={sunTarget} position={shadowCenter} />
             <directionalLight
+              ref={sun.ref}
               target={sunTarget}
               position={[shadowCenter[0] + sun.from[0] * shadowSize * 2, shadowCenter[1] + sun.from[1] * shadowSize * 2, shadowCenter[2] + sun.from[2] * shadowSize * 2]}
               intensity={sun.strength}

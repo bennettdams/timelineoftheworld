@@ -6,13 +6,13 @@ import type { SurfaceLook } from '../../scene/Surface'
 
 export const looks = {
   casing: { tint: '#fff3d4', tile: 1.8, finish: 'brick' },
-  core: { tint: '#d99c57', tile: 1 },
-  sand: { tint: '#e8b477', tile: 1 },
-  rock: { tint: '#b37454', tile: 1 },
+  core: { finish: 'plaster', tint: '#d99c57', tile: 1 },
+  sand: { finish: 'clay', tint: '#e8b477', tile: 3 },
+  rock: { finish: 'plaster', tint: '#b37454', tile: 1 },
   wood: { tint: '#543026', tile: 2, grain: 'v', finish: 'wood' },
   brass: { tint: '#e9a549', tile: 1, gloss: 0.45 },
   passage: { tint: '#172239', tile: 1, glow: '#6fd8ff' },
-  granite: { tint: '#a94f3c', tile: 1 },
+  granite: { finish: 'plaster', tint: '#a94f3c', tile: 1 },
 } satisfies Record<string, SurfaceLook>
 
 type Point = [number, number]

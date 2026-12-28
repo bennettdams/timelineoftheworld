@@ -5,10 +5,10 @@ import { seeded } from '../../scene/motion'
 import type { SurfaceLook } from '../../scene/Surface'
 
 export const looks = {
-  concrete: { tint: '#b5b2ae', tile: 1 },
-  cap: { tint: '#e1d6bd', tile: 1 },
-  stone: { tint: '#777b89', tile: 1 },
-  road: { tint: '#424353', tile: 1 },
+  concrete: { finish: 'plaster', tint: '#b5b2ae', tile: 2.6 },
+  cap: { finish: 'plaster', tint: '#e1d6bd', tile: 1 },
+  stone: { finish: 'plaster', tint: '#777b89', tile: 2 },
+  road: { finish: 'clay', tint: '#424353', tile: 3 },
   steel: { tint: '#3a485a', tile: 1, gloss: 0.3 },
   black: { tint: '#181926', tile: 1 },
   red: { tint: '#e43829', tile: 1, gloss: 0.24 },
@@ -19,7 +19,7 @@ export const looks = {
   yellow: { tint: '#ffb333', tile: 1 },
   wood: { tint: '#ac6036', tile: 2, grain: 'v', finish: 'wood' },
   brick: { tint: '#75545a', tile: 2, finish: 'brick' },
-  facade: { tint: '#555673', tile: 1 },
+  facade: { finish: 'plaster', tint: '#555673', tile: 3 },
   leaves: { tint: '#ba592b', tile: 1 },
 } satisfies Record<string, SurfaceLook>
 

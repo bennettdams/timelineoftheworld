@@ -6,17 +6,17 @@ import type { SurfaceLook } from '../../scene/Surface'
 import { LENGTH } from './geometry'
 
 export const looks = {
-  sand: { tint: '#efbd76', tile: 1 },
-  clay: { tint: '#cf8a52', tile: 1 },
-  rock: { tint: '#a95f42', tile: 1 },
-  deep: { tint: '#7d4139', tile: 1 },
+  sand: { finish: 'clay', tint: '#efbd76', tile: 1 },
+  clay: { finish: 'clay', tint: '#cf8a52', tile: 1 },
+  rock: { finish: 'plaster', tint: '#a95f42', tile: 1 },
+  deep: { finish: 'plaster', tint: '#7d4139', tile: 1 },
   green: { tint: '#8aa845', tile: 1 },
   river: { tint: '#3fa3bf', tile: 1, gloss: 0.5 },
   sea: { tint: '#1f86c4', tile: 1 },
-  marble: { tint: '#fff3de', tile: 1 },
+  marble: { finish: 'plaster', tint: '#fff3de', tile: 1 },
   shaft: { tint: '#e2b98a', tile: 1, side: DoubleSide },
   roof: { tint: '#cb5a37', tile: 1 },
-  mud: { tint: '#d69a63', tile: 1 },
+  mud: { finish: 'clay', tint: '#d69a63', tile: 1 },
   dark: { tint: '#4b2f35', tile: 1 },
   bark: { tint: '#8c5c38', tile: 1 },
   palm: { tint: '#5d8f3c', tile: 1 },
@@ -43,6 +43,12 @@ const riverZ = (x: number) => -3.25 + Math.sin(x * 0.95 + 0.4) * 0.3 + Math.sin(
 /** A block with enough divisions along x to follow the bend. */
 function bar(kit: Builder, name: Name, [x0, x1]: number[], [y0, y1]: number[], [z0, z1]: number[], shade = 1) {
   const geometry = new BoxGeometry(x1 - x0, y1 - y0, z1 - z0, Math.max(1, Math.ceil((x1 - x0) * 4)), 1, 1)
+  const { position, normal, uv } = geometry.attributes
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i) + (x0 + x1) / 2
+    const z = position.getZ(i) + (z0 + z1) / 2
+    uv.setXY(i, normal.getX(i) ? z : x, normal.getY(i) ? z : position.getY(i))
+  }
   kit.shape(name, geometry, { at: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], shade })
 }
 

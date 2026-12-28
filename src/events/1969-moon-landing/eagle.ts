@@ -4,16 +4,16 @@ import { cachedModel } from '../../scene/model'
 import { seeded } from '../../scene/motion'
 
 export const looks = {
-  foil: { tint: '#ed972a', gloss: 0.62, tile: 1 },
-  gold: { tint: '#ffc75e', gloss: 0.48, tile: 1 },
+  foil: { finish: 'metal', tint: '#ed972a', gloss: 0.62, tile: 1 },
+  gold: { finish: 'metal', tint: '#ffc75e', gloss: 0.48, tile: 1 },
   black: { tint: '#20212a', gloss: 0.14, tile: 1 },
   graphite: { tint: '#464952', gloss: 0.23, tile: 1 },
-  silver: { tint: '#aeb7bd', gloss: 0.34, tile: 1 },
-  white: { tint: '#eeeade', gloss: 0.19, tile: 1 },
+  silver: { finish: 'metal', tint: '#aeb7bd', gloss: 0.34, tile: 1 },
+  white: { finish: 'metal', tint: '#eeeade', gloss: 0.19, tile: 1 },
   glass: { tint: '#11283b', gloss: 0.66, tile: 1 },
   blue: { tint: '#244b80', tile: 1 },
   red: { tint: '#c52b27', tile: 1 },
-}
+} as const
 type Metal = keyof typeof looks
 type Tools = Kit<Metal>
 const half = Math.PI / 2

@@ -1,5 +1,5 @@
-import { use, useLayoutEffect, useRef } from 'react'
-import { type BufferGeometry, type InstancedMesh, type Matrix4, type Side } from 'three'
+import { use, useLayoutEffect, useMemo, useRef } from 'react'
+import { Color, type BufferGeometry, type InstancedMesh, type Matrix4, type Side } from 'three'
 import { finish, type Finish } from './finishes'
 import { HighlightContext } from './highlight'
 import type { Parts, Vec } from './kit'
@@ -19,14 +19,16 @@ export type SurfaceLook = {
 /** Miniature materials share the same light and selection response. */
 export function Surface({ look, plain = false }: { look: SurfaceLook; plain?: boolean }) {
   const highlight = use(HighlightContext)
-  const gloss = look.gloss ?? 0.08
+  const gloss = look.gloss ?? 0
+  // Tiles are centred on pale grey to allow both light and dark marks.
+  const tint = useMemo(() => new Color(look.tint).multiplyScalar(look.finish ? 1.26 : 1), [look.tint, look.finish])
   return (
     <meshPhongMaterial
-      color={look.tint}
+      color={tint}
       vertexColors={!plain}
       map={look.finish ? finish(look.finish) : null}
-      specular={gloss > 0.4 ? '#b89c7a' : gloss > 0.12 ? '#544e49' : '#211b1a'}
-      shininess={8 + gloss * 50}
+      specular={gloss > 0.4 ? '#b89c7a' : gloss > 0.12 ? '#544e49' : '#000000'}
+      shininess={6 + gloss * 32}
       emissive={look.glow ?? '#ffc76d'}
       emissiveIntensity={highlight * 0.36}
       side={look.side}

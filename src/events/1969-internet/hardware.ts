@@ -2,8 +2,8 @@ import { build } from '../../scene/kit'
 import type { SurfaceLook } from '../../scene/Surface'
 
 export const LOOKS = {
-  casing: { tint: '#628095', tile: 1, gloss: 0.19 },
-  ivory: { tint: '#ffe6bd', tile: 1, gloss: 0.24 },
+  casing: { finish: 'metal', tint: '#628095', tile: 1, gloss: 0.19 },
+  ivory: { finish: 'metal', tint: '#ffe6bd', tile: 1, gloss: 0.24 },
   well: { tint: '#6f503e', tile: 1 },
   reel: { tint: '#ffe8c9', tile: 1, gloss: 0.22 },
   hub: { tint: '#604e47', tile: 1, gloss: 0.17 },

@@ -4,20 +4,20 @@ import type { SurfaceLook } from '../../scene/Surface'
 
 /** One unit is about a metre. The camera looks along -z, the statue stands at -x and the door at +x. */
 export const LOOKS = {
-  floor: { tile: 2.6, tint: '#e9bc91' },
-  inlay: { tile: 1.6, tint: '#b56753' },
+  floor: { tile: 2.6, tint: '#f1c99b' },
+  inlay: { tile: 1.6, tint: '#b4583e' },
   marble: { tile: 1.7, tint: '#f3dfc7' },
-  bench: { tile: 1.9, tint: '#e1bb9c' },
+  bench: { tile: 1.9, tint: '#dac0b4' },
   plaster: { tile: 2.6, tint: '#edbd91' },
   dado: { tile: 2.1, tint: '#c4553c' },
   recess: { tile: 1.8, tint: '#7a5570' },
   cut: { tile: 1.4, tint: '#d99b78' },
   roof: { tile: 1.7, tint: '#d67d58' },
-  gold: { gloss: 0.54, tile: 0.6, tint: '#ffc24a' },
+  gold: { gloss: 0.54, tile: 0.6, tint: '#eca236' },
   bronze: { gloss: 0.26, tile: 0.7, tint: '#8d6a4a' },
   ground: { tile: 3.6, tint: '#f0bd8c' },
   lawn: { tile: 3, tint: '#aab061' },
-  oak: { finish: 'wood', grain: 'v', tile: 1.15, tint: '#9b5836' },
+  oak: { tile: 1.15, tint: '#9b5836' },
 } satisfies Record<string, SurfaceLook>
 
 type HallKit = Kit<keyof typeof LOOKS>
@@ -43,6 +43,7 @@ export const floorAt = (x: number, z: number) =>
 
 export const STATUE = { x: -7.75, z: 0, half: 0.75, top: 1.25 }
 export const CHAIR = { x: -5.85, z: 0 }
+export const DAIS = { offset: 0.14, width: 1.65, depth: 1.4, height: 0.1 }
 
 function column(kit: HallKit, x: number, z: number, height: number, radius = 0.3) {
   kit.box('marble', [radius * 2.9, 0.16, radius * 2.9], { at: [x, 0.08, z] })
@@ -135,12 +136,12 @@ export function hall() {
 
     // Caesar's chair
     kit.within({ at: [CHAIR.x, 0, CHAIR.z] }, () => {
-      kit.box('marble', [1.3, 0.1, 1.4], { at: [0, 0.05, 0] })
+      kit.box('marble', [DAIS.width, DAIS.height, DAIS.depth], { at: [DAIS.offset, DAIS.height / 2, 0] })
       kit.box('gold', [0.72, 0.1, 0.84], { at: [0, 0.5, 0] })
       kit.box('dado', [0.62, 0.07, 0.72], { at: [0.02, 0.57, 0] })
       for (const x of [-0.29, 0.29]) for (const z of [-0.35, 0.35]) kit.lathe('gold', [[0, 0.1], [0.07, 0.1], [0.035, 0.2], [0.055, 0.32], [0.035, 0.46], [0, 0.46]], { at: [x, 0, z], segments: 8 })
-      kit.box('gold', [0.09, 0.82, 0.8], { at: [-0.36, 0.95, 0] })
-      kit.drum('gold', 0.4, 0.4, 0.09, { at: [-0.36, 1.36, 0], turn: [0, 0, Math.PI / 2] })
+      kit.box('gold', [0.09, 0.48, 0.8], { at: [-0.36, 0.75, 0] })
+      kit.drum('gold', 0.4, 0.4, 0.09, { at: [-0.36, 0.99, 0], turn: [0, 0, Math.PI / 2] })
       for (const z of [-0.38, 0.38]) {
         kit.box('gold', [0.68, 0.07, 0.08], { at: [-0.015, 0.84, z] })
         kit.drum('gold', 0.036, 0.044, 0.31, { at: [0.268, 0.681, z], segments: 8 })

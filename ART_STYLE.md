@@ -27,6 +27,10 @@ The approved character study shows the same shapes in Rome and Paris. Use it for
 
 Use [carvedHead](src/scene/character.ts) for the shared profiles. It faces +z with its origin at ear height. Scale it with the figure. Use [Surface](src/scene/Surface.tsx) with vertex colours enabled so the facial marks stay dark even on a figure with white hair. See [the senators](src/events/49-bce-fall-of-roman-republic/Figures.tsx) for instancing several profiles in a crowd.
 
+Use [drape](src/scene/character.ts) for sleeves, coats and skirts. Each row sets the height, half-width, half-depth, strength of the folds and an optional forward offset. Follow the bend of the elbow or let a hem trail behind a moving figure. See [the print shop](src/events/1454-printing-press/figure.ts) for a border that follows the pleats.
+
+Choose a [finish](src/scene/finishes.ts) where the material helps explain the object. Use `stone` for courses of masonry, `plaster` for unbroken walls, `clay` for fine earthen grain and `cloth` for woven surfaces. On timber, pair `wood` with `grain: 'v'` so the grain follows the length of a beam. Use `metal` for a brushed surface and set `gloss` separately to control its reflection. Keep skin matte and facial marks clear.
+
 ## Building the next scene
 
 1. Pass the event props through [SceneFrame](src/scene/SceneFrame.tsx). It supplies the shared miniature lighting and sky. Configure the camera, sun, haze and shadow bounds for the subject. Keep the main action in the middle and leave space above the caption fade.

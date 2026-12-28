@@ -1,4 +1,4 @@
-import { carve, carvedHead } from '../../scene/character'
+import { carve, carvedHead, drape } from '../../scene/character'
 import { build, type Kit, type Vec } from '../../scene/kit'
 import type { SurfaceLook } from '../../scene/Surface'
 
@@ -30,28 +30,17 @@ export type Dress = {
 type Name = 'cloth' | 'trim' | 'skin' | 'hair' | 'hat' | 'hose' | 'apron' | 'sleeve' | 'shoe' | 'belt'
 
 export const looksOf = (dress: Dress): Record<Name, SurfaceLook> => ({
-  cloth: { tile: 1, tint: dress.cloth },
-  trim: { tile: 1, tint: dress.trim },
+  cloth: { finish: 'cloth', tile: 1, tint: dress.cloth },
+  trim: { finish: 'cloth', tile: 1, tint: dress.trim },
   skin: { tile: 1, tint: dress.skin },
   hair: { tile: 1, tint: dress.hair },
-  hat: { tile: 1, tint: dress.hat },
+  hat: { finish: 'cloth', tile: 1, tint: dress.hat },
   hose: { tile: 1, tint: dress.hose ?? '#5b5168' },
-  apron: { tile: 1, tint: dress.apron ?? '#c99d6b' },
-  sleeve: { tile: 1, tint: dress.sleeve ?? dress.cloth },
+  apron: { finish: 'cloth', tile: 1, tint: dress.apron ?? '#c99d6b' },
+  sleeve: { finish: 'cloth', tile: 1, tint: dress.sleeve ?? dress.cloth },
   shoe: { tile: 1, tint: '#5e3a2c' },
   belt: { tile: 1, tint: '#5a3427' },
 })
-
-/** A skirt that falls in a few broad pleats. */
-function pleats(kit: Kit<Name>, name: Name, rows: [y: number, radius: number, depth: number][], count: number) {
-  const ring = ([y, radius, depth]: [number, number, number]): Vec[] =>
-    Array.from({ length: count * 4 }, (_, i) => {
-      const a = (i / (count * 4)) * Math.PI * 2
-      const r = radius * (1 + depth * Math.cos(a * count))
-      return [Math.sin(a) * r, y, Math.cos(a) * r * 0.82]
-    })
-  kit.shape(name, carve(rows.map(ring)), { shade: 0.95 })
-}
 
 function hat(kit: Kit<Name>, dress: Dress) {
   if (dress.beard) {
@@ -70,13 +59,21 @@ function hat(kit: Kit<Name>, dress: Dress) {
     }
   }
   if (dress.wears === 'cap') {
-    kit.lathe('hat', [[0.204, 0.093], [0.246, 0.108], [0.246, 0.166], [0.229, 0.175], [0.237, 0.25], [0.186, 0.303], [0, 0.336]], { at: [0, 0, -0.014], turn: [-0.12, 0, 0.1], scale: [0.98, 1, 1.04], segments: 14 })
+    kit.shape('hat', drape([
+      [0.092, 0.211, 0.235, 0.02], [0.143, 0.231, 0.246, 0.04], [0.166, 0.213, 0.235, 0.04],
+      [0.216, 0.247, 0.276, 0.05, -0.047], [0.278, 0.176, 0.199, 0.05, -0.086],
+      [0.306, 0.088, 0.1, 0.02, -0.118],
+    ]), { turn: [-0.12, 0, 0.15] })
   } else if (dress.wears === 'brim') {
     // Soft crown over a thick rolled edge of fur
     kit.lathe('hat', [[0.17, 0.12], [0.276, 0.2], [0.289, 0.265], [0.222, 0.335], [0, 0.365]], { at: [0.025, 0, -0.027], turn: [-0.14, 0, -0.13], segments: 16 })
     kit.ring('trim', 0.195, 0.058, { at: [0, 0.135, -0.022], turn: [Math.PI / 2 - 0.1, 0, 0], scale: [0.96, 1.06, 1], segments: 20 })
   } else if (dress.wears === 'coif') {
-    kit.lathe('hat', [[0.229, 0.055], [0.257, 0.074], [0.263, 0.135], [0.248, 0.152], [0.247, 0.183], [0.199, 0.261], [0, 0.314]], { at: [0, 0, -0.014], turn: [-0.16, 0, 0], scale: [1, 1, 1.08], segments: 14 })
+    kit.shape('hat', drape([
+      [0.055, 0.204, 0.231, 0.02], [0.083, 0.228, 0.247, 0.02], [0.134, 0.232, 0.254, 0.035],
+      [0.152, 0.216, 0.233, 0.04], [0.204, 0.238, 0.249, 0.093, -0.057],
+      [0.27, 0.148, 0.197, 0.096, -0.081], [0.297, 0.072, 0.112, 0.045, -0.115],
+    ]), { turn: [-0.25, 0, 0] })
     kit.ball('hat', 0.128, { at: [0, 0.018, -0.161], scale: [1.64, 1.21, 0.83], segments: 10 })
     kit.ball('hat', 0.062, { at: [0, -0.04, -0.255], segments: 8 })
   } else {
@@ -105,10 +102,10 @@ export function tailor(dress: Dress) {
     }),
     skirt: make((kit) => {
       if (dress.gown) {
-        pleats(kit, 'cloth', [[0.09, 0.34, 0.075], [0.13, 0.35, 0.075], [0.45, 0.292, 0.06], [0.75, 0.23, 0.02]], 8)
-        pleats(kit, 'trim', [[0.055, 0.352, 0.07], [0.075, 0.368, 0.07], [0.145, 0.362, 0.07], [0.165, 0.345, 0.07]], 8)
+        kit.shape('cloth', drape([[0.09, 0.359, 0.3, 0.13], [0.16, 0.351, 0.292, 0.125], [0.45, 0.294, 0.245, 0.08], [0.75, 0.23, 0.19, 0.02]]))
+        kit.shape('trim', drape([[0.08, 0.366, 0.308, 0.13], [0.15, 0.361, 0.299, 0.125]]))
       } else {
-        pleats(kit, 'cloth', [[0.45, 0.312, 0.06], [0.48, 0.318, 0.06], [0.64, 0.27, 0.04], [0.77, 0.229, 0.01]], 8)
+        kit.shape('cloth', drape([[0.44, 0.342, 0.28, 0.117], [0.48, 0.334, 0.27, 0.11], [0.64, 0.268, 0.22, 0.06], [0.77, 0.229, 0.19, 0.01]]))
       }
       if (dress.apron) {
         const row = (y: number, z: number, w: number): Vec[] => [
@@ -128,7 +125,10 @@ export function tailor(dress: Dress) {
       kit.drum('shoe', 0.094, 0.096, 0.04, { at: [0, -0.64, 0.068], scale: [0.92, 1, 1.75], segments: 10, bevel: 0, shade: 0.55 })
     }),
     // Both parts of an arm are one unit long and hang from the origin. They are stretched to fit.
-    upperArm: make((kit) => kit.lathe('sleeve', [[0, -1.06], [0.095, -1.06], [0.11, -0.94], [0.126, -0.2], [0.115, 0.08], [0.074, 0.23], [0, 0.28]], { segments: 12, shade: 1 })),
+    upperArm: make((kit) => kit.shape('sleeve', drape([
+      [-1.06, 0.086, 0.091, 0.03], [-0.86, 0.126, 0.134, 0.12], [-0.25, 0.14, 0.138, 0.08],
+      [0.08, 0.12, 0.127, 0.052], [0.25, 0.064, 0.067, 0.02],
+    ], 4), { shade: 1 })),
     forearm: make((kit) => {
       if (dress.bare) {
         kit.lathe('sleeve', [[0, -0.3], [0.098, -0.3], [0.112, -0.24], [0.112, -0.1], [0.094, 0.06], [0, 0.12]], { segments: 12, shade: 0.94 })

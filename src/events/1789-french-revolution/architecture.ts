@@ -3,12 +3,12 @@ import { build } from '../../scene/kit'
 import type { SurfaceLook } from '../../scene/Surface'
 
 export const LOOKS = {
-  stone: { tile: 2.15, tint: '#edc797' },
-  trim: { tile: 1.9, tint: '#ffe9c2' },
-  base: { tile: 2, tint: '#c99578' },
-  plaster: { tile: 2.1, tint: '#ffc99b' },
-  roof: { tile: 1.7, tint: '#7c84ad' },
-  paving: { tile: 3.2, tint: '#d7ac88' },
+  stone: { finish: 'stone', tile: 2.15, tint: '#edc797' },
+  trim: { finish: 'plaster', tile: 1.9, tint: '#ffe9c2' },
+  base: { finish: 'stone', tile: 2, tint: '#c99578' },
+  plaster: { finish: 'plaster', tile: 2.1, tint: '#ffc99b' },
+  roof: { finish: 'slate', tile: 2.8, tint: '#7c84ad' },
+  paving: { finish: 'stone', tile: 3.2, tint: '#d7ac88' },
   ditch: { tile: 1.7, tint: '#63839c' },
   oak: { finish: 'wood', grain: 'v', tile: 1.15, tint: '#ad6540' },
   shutter: { finish: 'wood', grain: 'v', tile: 0.85, tint: '#788091' },

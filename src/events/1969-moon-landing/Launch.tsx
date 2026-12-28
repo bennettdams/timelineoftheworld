@@ -11,7 +11,7 @@ import { flag, looks } from './eagle'
 const paint = {
   ...looks,
   tower: { tint: '#c14127', tile: 1 },
-  concrete: { tint: '#aaa6a0', tile: 1 },
+  concrete: { finish: 'plaster' as const, tint: '#aaa6a0', tile: 3 },
   grass: { tint: '#90a65b', tile: 1 },
   brush: { tint: '#54744f', tile: 1 },
   vapor: { tint: '#fffdfa', tile: 1 },

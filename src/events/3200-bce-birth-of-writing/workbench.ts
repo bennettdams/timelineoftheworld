@@ -8,8 +8,8 @@ const matte = (tint: string): SurfaceLook => ({ tint, tile: 1 })
 const wood = (tint: string): SurfaceLook => ({ tint, tile: 1.8, finish: 'wood', grain: 'v' })
 export const looks = {
   wood: wood('#9e5531'), rim: wood('#67331f'), reed: wood('#dba351'), tip: matte('#ffdf97'),
-  linen: matte('#e9c585'), rush: matte('#c5945a'), cord: matte('#995230'), rust: matte('#ac3921'),
-  indigo: matte('#225161'), dark: matte('#412328'), pot: matte('#c15d38'), slip: matte('#edac6b'),
+  linen: { ...matte('#e9c585'), finish: 'cloth' as const }, rush: matte('#c5945a'), cord: matte('#995230'), rust: matte('#ac3921'),
+  indigo: matte('#225161'), dark: matte('#412328'), pot: { ...matte('#c15d38'), finish: 'clay' as const }, slip: matte('#edac6b'),
   grain: matte('#f7b137'), straw: matte('#ffd069'), husk: matte('#db8625'),
 }
 type Bench = Kit<keyof typeof looks>

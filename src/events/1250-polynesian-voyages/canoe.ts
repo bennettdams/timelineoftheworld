@@ -8,7 +8,7 @@ const wood = (tint: string): SurfaceLook => ({ tint, tile: 1.8, finish: 'wood', 
 const matte = (tint: string): SurfaceLook => ({ tint, tile: 1, side: DoubleSide })
 export const looks = {
   keel: wood('#60312a'), cedar: wood('#ac5632'), rail: wood('#ec994d'), deck: wood('#c78245'),
-  rope: matte('#f3c683'), cord: matte('#693926'), flax: matte('#ffdaa0'), straw: matte('#f8ba65'),
+  rope: matte('#f3c683'), cord: matte('#693926'), flax: { ...matte('#ffdaa0'), finish: 'cloth' as const, tile: 2 }, straw: { ...matte('#f8ba65'), finish: 'cloth' as const, tile: 2 },
   red: matte('#c03f24'), ink: matte('#572527'), teal: matte('#1e736f'), gourd: matte('#df843b'),
   hair: matte('#301d22'), skin: matte('#b9633a'), bronze: matte('#90472b'),
 }

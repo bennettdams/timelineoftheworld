@@ -4,12 +4,12 @@ import { build, type Kit, type Vec } from '../../scene/kit'
 import { cachedModel } from '../../scene/model'
 import { seeded } from '../../scene/motion'
 
-const plaster = (tint: string) => ({ tint, tile: 2 })
+const plaster = (tint: string) => ({ tint, tile: 2, finish: 'plaster' } as const)
 export const city = {
   sand: plaster('#dbac70'), mud: plaster('#c98952'), shade: plaster('#72442c'),
   white: plaster('#ffebc1'), brick: plaster('#b26741'), wood: plaster('#6d4228'),
   leaves: { tint: '#587638', tile: 1, side: DoubleSide }, tips: { tint: '#91a34c', tile: 1, side: DoubleSide },
-  hair: plaster('#322220'), skin: plaster('#a75233'), gold: plaster('#f4b545'),
+  hair: { tint: '#322220', tile: 1 }, skin: { tint: '#a75233', tile: 1 }, gold: plaster('#f4b545'),
 }
 type City = Kit<keyof typeof city>
 

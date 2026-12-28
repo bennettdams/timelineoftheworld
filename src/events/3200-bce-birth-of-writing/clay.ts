@@ -59,12 +59,14 @@ export function face(x: number, y: number) {
 /** A continuous skin over a domed face, rounded shoulders and a closed back. */
 const cushion = cachedModel(() => {
   const positions: number[] = []
+  const uv: number[] = []
   const colors: number[] = []
   const indices: number[] = []
   const rim: number[] = []
   const rand = seeded(153)
   function vertex(x: number, y: number, z: number, brightness: number) {
     positions.push(x, y, z)
+    uv.push((x + z) / 2, (y + z) / 2)
     colors.push(brightness, brightness, brightness)
   }
   for (let j = 0; j <= ny; j++) {
@@ -105,6 +107,7 @@ const cushion = cachedModel(() => {
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
   geometry.setAttribute('color', new Float32BufferAttribute(colors, 3))
+  geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2))
   geometry.setIndex(indices)
   geometry.computeVertexNormals()
   return geometry

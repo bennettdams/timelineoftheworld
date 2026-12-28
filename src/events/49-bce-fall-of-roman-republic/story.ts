@@ -25,6 +25,7 @@ export type Person = {
   /** Angle of the right arm: 0 hangs down, -1.5 points forward, -3 straight up. */
   arm: (t: number) => number
   bow?: (t: number) => number
+  faceTarget?: (t: number) => boolean
   /** How far the dagger is out, from 0 to 1. */
   armed?: (t: number) => number
   size: number
@@ -89,7 +90,7 @@ export function caesarAt(t: number) {
     yaw: mix(t < SITS - 0.8 ? -Math.PI / 2 : mix(-Math.PI / 2, Math.PI / 2, ramp(t, SITS - 0.8, SITS)), 0.42, ramp(t, PULL + 1.2, PULL + 3.2)),
     sit: ramp(t, SITS, SITS + 0.8) - ramp(t, PULL + 0.9, PULL + 2),
     refusal,
-    lean: -0.053 * refusal - 0.2 * struck + 0.42 * ramp(t, STRIKE + 1.6, ALL_STRIKE + 1.5) + jolt,
+    lean: -0.219 * refusal - 0.2 * struck + 0.42 * ramp(t, STRIKE + 1.6, ALL_STRIKE + 1.5) + jolt,
     kneel: ramp(t, FALL - 1.1, FALL),
     fall: ramp(t, FALL, FALL + 1.5) ** 1.4,
     mantle: 1 - ramp(t, PULL + 0.3, PULL + 1.7),
@@ -99,7 +100,7 @@ export function caesarAt(t: number) {
     stain: 0.25 * ramp(t, STRIKE, STRIKE + 0.3) + 0.75 * ramp(t, STRIKE + 0.3, STRIKE + 6),
     pool: ramp(t, FALL + 1.4, FALL + 9),
     // Waves the petition away, reaches out as he is hit, then pulls up his toga.
-    arm: -0.15 - 1.26 * refusal - 0.55 * (ramp(t, STRIKE + 0.3, STRIKE + 1) - ramp(t, COVER, COVER + 0.6))
+    arm: -0.15 - 1.39 * refusal - 0.55 * (ramp(t, STRIKE + 0.3, STRIKE + 1) - ramp(t, COVER, COVER + 0.6))
       - 2.35 * (ramp(t, COVER, COVER + 0.7) - ramp(t, COVER + 1.5, FALL + 0.6)),
   }
 }
@@ -125,11 +126,12 @@ function wayOut(from: Spot, lane: number, wide: number, first: Spot[]): Spot[] {
 function seated(): Person[] {
   const random = seeded(44)
   const seats: { spot: Spot; far: boolean; row: number }[] = []
+  // Leave the bottom steps behind the petition clear so the two hands read in profile.
   for (let row = 0; row < 4; row++) {
-    for (let i = 0; i < 18; i++) if (random() > 0.07) seats.push({ spot: [-5.6 + i * 0.77 + random() * 0.14, rowZ(row)], far: true, row })
+    for (let i = row === 0 ? 4 : 0; i < 15; i++) if (random() > 0.11) seats.push({ spot: [-5.64 + i * 0.93 + random() * 0.12, rowZ(row)], far: true, row })
   }
   for (let i = 0; i < 11; i++) if (i !== 4) seats.push({ spot: [-0.3 + i * 0.75, NEAR_ROW], far: false, row: 0 })
-  return seats.map(({ spot, far, row }) => {
+  return seats.map(({ spot, far, row }, i) => {
     const quick = random()
     const lane = random() * 2 - 1
     const rises = ENTERS + quick * 1.6 + 0.6
@@ -138,12 +140,16 @@ function seated(): Person[] {
     const leaves = FLEE + quick * 4.6 + row * 0.5
     const aisle = far ? -1.7 + lane * 0.4 : 3.1 + lane * 0.4
     const out = walk(wayOut(spot, lane, (random() - 0.5) * 9, [[spot[0] + 0.5, aisle], [6.6, aisle * 0.8]]), leaves, 3.5 + random() * 0.9)
-    const ahead: Spot = [spot[0] + (random() - 0.5) * 7.5, far ? 4 : -4]
+    const neighbour = seats[i % 2 ? i - 1 : i + 1]
+    const paired = neighbour?.row === row && neighbour.far === far && Math.abs(spot[0] - neighbour.spot[0]) < 1
+    const depth = 0.15 + random() * 0.22
+    const ahead: Spot = paired ? [neighbour.spot[0], spot[1] + (far ? depth : -depth)] : [0, 0]
+    const whispers = paired && (i % 8 < 4 || i < 2)
     return {
       ...looks(random),
       at: out,
       // Neighbours chat, then everyone turns to Caesar.
-      look: (t) => between(ahead, caesarNear(t), 0.75 * ramp(t, 11 + quick * 2, 12.5 + quick * 2) + 0.25 * ramp(t, PULL, STRIKE)),
+      look: (t) => between(ahead, caesarNear(t), ramp(t, 11 + quick * 2, 12.5 + quick * 2) - (whispers ? ramp(t, sits, sits + 2.4) - ramp(t, PULL, STRIKE) : 0)),
       sit: (t) => 1 - ramp(t, rises, rises + 0.8) + ramp(t, sits, sits + 0.9) - ramp(t, alarmed, alarmed + 0.6),
       // Some throw up a hand in shock.
       arm: (t) => -0.51 + 0.26 * lane + 0.3 * ramp(t, rises, rises + 1) - (quick > 0.72 ? (1.1 + lane * 0.8) * (ramp(t, alarmed, alarmed + 0.5) - ramp(t, leaves, leaves + 0.6)) : 0),
@@ -154,13 +160,13 @@ function seated(): Person[] {
 /** Places around Caesar. The side towards the camera (+z) stays open. */
 const RING: Spot[] = [
   [-0.83, 0.66], // Casca, behind the right shoulder
-  [0.03, -1.02], // Decimus Brutus
-  [1.79, 0.13], // Cimber, in front of Caesar
+  [-0.22, -1.13], // Decimus Brutus
+  [2.06, 0.13], // Cimber, in front of Caesar
   [1.72, -0.78], // Marcus Brutus
   [-0.85, -0.94], // Cassius
   // Leave the aisle behind the outstretched hands clear during the petition.
   [2.41, 0.35], [2.39, -0.52], [2.35, -1.38], [-0.84, -1.85],
-  [0.04, -1.89], [1.63, -1.8], [3.1, 0.69], [3.05, -0.18],
+  [-0.12, -1.92], [1.86, -1.8], [3.1, 0.69], [3.05, -0.18],
   [3.09, -1.04], [3.06, -1.9], [3.78, 0.34], [3.8, -0.51],
   [3.85, -1.44], [4.57, 0.64], [4.56, -0.21], [4.52, -1.08], [4.55, -1.94],
 ]
@@ -177,6 +183,7 @@ function conspirator(i: number, random: () => number): Person {
   const offset = random() * 6
   const leaves = LEAVE + (i % 7) * 0.45 + Math.floor(i / 7) * 0.35
   const front = i < 13
+  const rank = [CASCA, DECIMUS, 4, 8, 9].indexOf(i)
   const slot = (t: number): Spot => {
     const [cx, cz] = caesarSpot(Math.min(t, FALL + 0.4))
     // A step back once he is down
@@ -186,8 +193,17 @@ function conspirator(i: number, random: () => number): Person {
     const back = i === CASCA ? ramp(t, FALL - 1.2, FALL + 1) : 0
     const close = ramp(t, PULL + 0.6, STRIKE + 1.4) - ramp(t, FALL, FALL + 3)
     const reach = i === CIMBER ? ramp(t, PULL - 1.1, PULL) - ramp(t, PULL + 1, PULL + 2.3) : 0
-    let x = cx + dx * wide - 2.2 * back - 0.78 * reach
+    let x = cx + dx * wide - 2.2 * back - 0.97 * reach
     let z = cz + dz * wide - 0.25 * back
+    // Keep an open patch of floor around the petitioner until the signal.
+    const space = 1 - ramp(t, PULL - 0.7, STRIKE - 0.4)
+    if (rank !== -1) {
+      x = mix(x, -7.15 - 0.72 * (rank % 3), space)
+      z = mix(z, -1.32 - 0.82 * Math.floor(rank / 3), space)
+    } else if (i !== CIMBER) {
+      x += space * (i === BRUTUS ? 1.22 : 1.62 + (i % 4) * 0.28)
+      z += space * Math.sin(i * 5.2) * 0.31
+    }
     if (i >= CIMBER && dx > 0) {
       // The rear rank fans out into the space behind Caesar as the circle tightens.
       const sweep = i >= 13 ? (i - 12) * 0.254 : 0
@@ -212,9 +228,11 @@ function conspirator(i: number, random: () => number): Person {
   const speech: Spot = [-2.7, 0.5]
   return {
     ...looks(random),
-    ...(i === CIMBER ? { size: 0.95, hair: '#512e21', skin: '#d69461' } : {}),
+    ...(i === CIMBER ? { size: 0.95, hair: '#512e21', skin: '#d69461', toga: '#fff3d8' } : {}),
     striped: random() < 0.6 || i === CIMBER,
-    bow: i === CIMBER ? t => 0.66 * (ramp(t, 26.4, 27.5) - ramp(t, PULL + 0.7, PULL + 1.7)) : undefined,
+    // Step back from the chair without turning away from Caesar.
+    faceTarget: t => t > arrives + 3.6 && t < (i === BRUTUS ? FLEE - 2.2 : leaves),
+    bow: i === CIMBER ? t => 0.77 * (ramp(t, 26.4, 27.5) - ramp(t, PULL + 0.7, PULL + 1.7)) : undefined,
     at: (t) => {
       if (t > leaves && i !== BRUTUS) return out(t)
       const close = between(before(t), slot(t), ramp(t, arrives, arrives + 3.6))
@@ -227,7 +245,7 @@ function conspirator(i: number, random: () => number): Person {
     },
     sit: never,
     arm: (t) => {
-      const plead = (i === CIMBER ? 1.4 : i % 3 === 1 ? 0.95 : 0.1) * (ramp(t, arrives + 2, arrives + 3.2) - ramp(t, PULL + 1.6, PULL + 2.6))
+      const plead = (i === CIMBER ? 1.67 : dx > 2 && i % 3 === 1 ? 0.95 : 0.1) * (ramp(t, arrives + 2, arrives + 3.2) - ramp(t, PULL + 1.6, PULL + 2.6))
       const rest = -0.12 - plead
       if (i === CASCA) {
         // Overhead, down into the body, and back without the dagger
@@ -286,8 +304,8 @@ const VIEWS: View[] = [
   { t: 9, ...OPENING },
   { t: 13, from: [3, 13.6, 22.5], to: [1.4, 1, 0] },
   { t: 21, from: [-1.6, 10, 18], to: [-2.4, 1.2, 0] },
-  { t: 27.8, from: [-4.38, 2.02, 5.38], to: [-4.83, 0.88, 0] },
-  { t: 31, from: [-4.36, 1.98, 5.16], to: [-4.83, 0.88, 0] },
+  { t: 27.8, from: [-4.49, 3.06, 7.18], to: [-4.26, 0.91, 0] },
+  { t: 31, from: [-4.54, 2.98, 6.98], to: [-4.26, 0.91, 0] },
   { t: 35.6, from: [-3.5, 2.35, 5.2], to: [-4.75, 1.2, 0.1] },
   { t: 40.6, from: [-3.55, 2.3, 4.9], to: [-4.75, 1.2, 0.15] },
   { t: 45, from: [-3.2, 3, 7.2], to: [-4.75, 1.1, 0.6] },

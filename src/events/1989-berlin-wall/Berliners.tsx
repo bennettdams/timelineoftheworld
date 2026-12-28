@@ -2,13 +2,13 @@ import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import { Color, Matrix4, Object3D, type InstancedMesh } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { carvedHead } from '../../scene/character'
+import { carvedHead, drape } from '../../scene/character'
 import { build, type Kit } from '../../scene/kit'
 import { cachedModel } from '../../scene/model'
 import { ramp, seeded } from '../../scene/motion'
 import { Surface } from '../../scene/Surface'
 
-const white = { tint: '#ffffff', tile: 1 }
+const white = { tint: '#ffffff', tile: 1, finish: 'cloth' } as const
 const outfits = [
   ['#f0af78', '#512f2d', '#db4136', '#ffbd47', '#283652'],
   ['#be7854', '#281f26', '#218989', '#eac4a3', '#3e3244'],
@@ -54,14 +54,21 @@ const figures = cachedModel(() => outfits.map(([skin, hair, coat, scarf, pants],
     if (i !== GUARD) k.box('scarf', [0.123, 0.35, 0.063], { at: [0.096, 1.119, 0.208], turn: [0, 0, 0.18] })
   })
   const arm = piece(k => {
-    k.box('coat', [0.18, 0.36, 0.2], { at: [0, -0.103, 0], bevel: 0.08 })
-    k.box('coat', [0.169, 0.29, 0.177], { at: [0, -0.356, 0.044], turn: [-0.39, 0, 0], bevel: 0.055 })
+    k.shape('coat', drape([
+      [-0.47, 0.085, 0.087, 0.03, 0.096], [-0.41, 0.099, 0.099, 0.06, 0.07],
+      [-0.26, 0.111, 0.109, 0.092, 0.01], [-0.2, 0.1, 0.103, 0.064],
+      [-0.017, 0.11, 0.12, 0.046], [0.068, 0.084, 0.092, 0.044], [0.102, 0.035, 0.057, 0],
+    ], 4))
     k.ball('skin', 0.086, { at: [0, -0.516, 0.113], scale: [0.86, 1.21, 1], segments: 8 })
     k.ball('skin', 0.044, { at: [0, -0.468, 0.18], segments: 6 })
   })
   const leg = piece(k => {
-    k.box('pants', [0.197, 0.655, 0.229], { at: [0, -0.254, 0], bevel: 0.045 })
-    k.box('pants', [0.208, 0.15, 0.352], { at: [0, -0.601, 0.057], bevel: 0.046, shade: 0.31 })
+    k.shape('pants', drape([
+      [-0.592, 0.094, 0.102, 0.035], [-0.529, 0.1, 0.112, 0.076], [-0.464, 0.086, 0.094, 0.03],
+      [-0.316, 0.095, 0.099, 0.045, 0.033], [-0.249, 0.099, 0.111, 0.051, 0.032], [0.068, 0.115, 0.135, 0.02],
+    ], 4))
+    k.ball('pants', 0.103, { at: [0, -0.598, 0.062], scale: [1, 0.74, 1.74], segments: 9, shade: 0.35 })
+    k.drum('pants', 0.107, 0.108, 0.039, { at: [0, -0.655, 0.062], scale: [1, 1, 1.71], segments: 10, bevel: 0, shade: 0.17 })
   })
   return { body, arm, leg }
 }))
