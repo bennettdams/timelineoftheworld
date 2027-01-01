@@ -1,20 +1,25 @@
 import type { View } from './view'
 
-export type Marker = { from: number; to: number; importance: number; labelSize: number }
+export type Marker = { from: number; to: number; importance: number; hidden: boolean }
 
 export type Placement = {
-  /** Distance along the axis to the stem. */
-  position: number
-  /** Vertical distance from the stem to the centre of its label on phones. */
-  labelOffset: number
-  /** The visible part of the period the event covers. */
-  barStart: number
-  barLength: number
+  /** The visible part of the event on the rule, in pixels. */
+  from: number
+  to: number
+  /** Where its picture starts along the rule, and how much room it takes there. Null if there is no space. */
+  picture: { start: number; size: number } | null
   opacity: number
-  /** The label points left of the stem instead of right. */
-  flipped: boolean
-  /** Row above the axis, or -1 if there is no room for the label. */
-  row: number
+}
+
+export type Room = {
+  length: number
+  /** The narrowest and widest a picture may be along the rule. */
+  min: number
+  max: number
+  gap: number
+  edge: number
+  /** The picture the visitor points at opens up to this size. */
+  open: { index: number; size: number } | null
 }
 
 /** The longest visible span, in years, at which events of each importance still show. */
@@ -25,136 +30,80 @@ function opacityFor(importance: number, span: number) {
   return max === Infinity ? 1 : Math.min(1, Math.max(0, (max * 1.25 - span) / (max * 0.25)))
 }
 
-const GAP = 18
-const EDGE = 16
-
-/** Decides where every event goes. Important events choose their row first. */
-export function placeMarkers(markers: Marker[], view: View, length: number, rows: number | null): (Placement | null)[] {
-  const span = view.to - view.from
-  const at = (position: number) => ((position - view.from) / span) * length
-  const placements = markers.map((marker): Placement | null => {
-    const opacity = opacityFor(marker.importance, span)
-    const start = at(marker.from)
-    const end = at(marker.to)
-    if (opacity === 0 || end < 0 || start > length) return null
-    // Inside a long period, its label stays at the edge of the screen instead of scrolling off.
-    const position = Math.min(Math.max(start, EDGE), Math.max(start, end - 2))
-    const barStart = Math.max(start, 0)
-    return {
-      position,
-      labelOffset: 0,
-      barStart,
-      barLength: Math.min(end, length) - barStart,
-      opacity,
-      flipped: rows !== null && position + marker.labelSize > length - EDGE,
-      row: -1,
-    }
-  })
-
-  if (rows === null) {
-    stackLabels(markers, placements, length)
-    return placements
-  }
-
-  // Labels near the right edge point left. Events under such a label have to do the same,
-  // or their stems would run through it.
-  const fromRight = placements
-    .map((placement, i) => ({ placement, labelWidth: markers[i].labelSize }))
-    .filter((item): item is { placement: Placement; labelWidth: number } => item.placement !== null)
-    .sort((a, b) => b.placement.position - a.placement.position)
-  let covered = Infinity
-  for (const { placement, labelWidth } of fromRight) {
-    if (placement.position > covered && placement.position - labelWidth > 0) placement.flipped = true
-    if (placement.flipped) covered = Math.min(covered, placement.position - labelWidth)
-  }
-
-  const order = placements
-    .map((placement, index) => ({ placement, index }))
-    .filter((item): item is { placement: Placement; index: number } => item.placement !== null)
-    .sort((a, b) => {
-      const importance = markers[a.index].importance - markers[b.index].importance
-      if (importance) return importance
-      if (a.placement.flipped !== b.placement.flipped) return a.placement.flipped ? -1 : 1
-      return a.placement.flipped ? a.placement.position - b.placement.position : b.placement.position - a.placement.position
-    })
-
-  const placed: { x: number; left: number; right: number; row: number }[] = []
-  for (const { placement, index } of order) {
-    const { position: x } = placement
-    const labelWidth = markers[index].labelSize
-    // Let a wide card use the other side of its stem before reducing it to a dot.
-    for (const flipped of [placement.flipped, !placement.flipped]) {
-      const left = flipped ? x - labelWidth : x
-      const right = flipped ? x : x + labelWidth
-      if (left < 0 || right > length) continue
-      for (let row = 0; row < rows; row++) {
-        const blocked = placed.some((other) => {
-          if (other.row === row) return left < other.right + GAP && right > other.left - GAP
-          // Nearby dates can share the padded edge of stacked labels, e.g. Apollo 11 and ARPANET.
-          if (Math.abs(other.x - x) <= 3) return false
-          // No stem may run through a label.
-          if (other.row > row) return other.x > left - 3 && other.x < right + 3
-          return x > other.left - 3 && x < other.right + 3
-        })
-        if (blocked) continue
-        placement.row = row
-        placement.flipped = flipped
-        placed.push({ x, left, right, row })
-        break
-      }
-      if (placement.row !== -1) break
-    }
-  }
-  return placements
+/** Reversing the bits of 0, 1, 2, 3 … spreads the first few picks evenly over the whole list. */
+function spread(index: number) {
+  let reversed = 0
+  for (let bit = 0; bit < 16; bit++) reversed = reversed * 2 + ((index >> bit) & 1)
+  return reversed
 }
 
-/** Stack nearby labels in date order while leaving their dots at the actual dates. */
-function stackLabels(markers: Marker[], placements: (Placement | null)[], length: number) {
-  const available = placements
-    .map((placement, i) => ({ placement, marker: markers[i] }))
-    .filter((item): item is { placement: Placement; marker: Marker } => item.placement !== null)
-    .sort((a, b) => a.marker.importance - b.marker.importance)
-
-  let remaining = length
-  const labels = available.filter(({ marker }) => {
-    if (marker.labelSize + 4 > remaining) return false
-    remaining -= marker.labelSize + 4
-    return true
+/**
+ * Puts things of these sizes as close to their centres as they fit, in the same order and between `min` and `max`.
+ * Without the sizes, that means finding the closest ascending series: average every group that is out of order.
+ */
+export function settle(centres: number[], sizes: number[], gap: number, min: number, max: number) {
+  const offsets: number[] = []
+  let total = -gap
+  for (const size of sizes) {
+    offsets.push(total + gap)
+    total += size + gap
+  }
+  const groups: { sum: number; count: number }[] = []
+  centres.forEach((centre, i) => {
+    let group = { sum: centre - sizes[i] / 2 - offsets[i], count: 1 }
+    while (groups.length && groups[groups.length - 1].sum / groups[groups.length - 1].count >= group.sum / group.count) {
+      const previous = groups.pop()!
+      group = { sum: previous.sum + group.sum, count: previous.count + group.count }
+    }
+    groups.push(group)
   })
-  if (!labels.length) return
-  labels.sort((a, b) => a.placement.position - b.placement.position)
-  const gap = Math.min(16, 4 + remaining / labels.length)
+  const bases = groups.flatMap(({ sum, count }) => Array<number>(count).fill(Math.max(min, Math.min(max - total, sum / count))))
+  return bases.map((base, i) => base + offsets[i])
+}
 
-  // Merge overlapping groups, centring each stack on the dates it covers.
-  const groups: { first: number; top: number; height: number }[] = []
-  for (const [i, { placement, marker }] of labels.entries()) {
-    let first = i
-    let height = marker.labelSize + gap
-    let top = placement.position - height / 2
-    while (groups.length) {
-      const previous = groups[groups.length - 1]
-      if (previous.top + previous.height <= top) break
-      groups.pop()
-      first = previous.first
-      height += previous.height
-      top = (labels[first].placement.position + placement.position - height) / 2
-    }
-    groups.push({ first, top, height })
-  }
+/**
+ * Gives every event its stretch of the rule, and as many as possible a picture. Markers are sorted by date.
+ * `even` is the width of a picture while none is open.
+ */
+export function placeMarkers(markers: Marker[], view: View, room: Room): { placements: (Placement | null)[]; even: number } {
+  const { length, min, max, gap, edge, open } = room
+  const span = view.to - view.from
+  const at = (position: number) => ((position - view.from) / span) * length
 
-  // Reserve space for later labels so the last stack clears the footer.
-  let spaceNeeded = groups.reduce((sum, group) => sum + group.height, 0)
-  let y = 0
-  for (const [i, group] of groups.entries()) {
-    y = Math.max(y, Math.min(group.top, length - spaceNeeded))
-    spaceNeeded -= group.height
-    const end = groups[i + 1]?.first ?? labels.length
-    for (let j = group.first; j < end; j++) {
-      const { placement, marker } = labels[j]
-      const height = marker.labelSize + gap
-      placement.row = 0
-      placement.labelOffset = y + height / 2 - placement.position
-      y += height
-    }
-  }
+  const placements = markers.map((marker): Placement | null => {
+    const opacity = marker.hidden ? 0 : opacityFor(marker.importance, span)
+    const from = at(marker.from)
+    const to = at(marker.to)
+    if (opacity === 0 || to < 0 || from > length) return null
+    return { from: Math.max(0, from), to: Math.min(length, to), picture: null, opacity }
+  })
+
+  // Important events get a picture first. The others stay a mark on the rule until there is room.
+  const available = length - 2 * edge
+  const capacity = Math.max(1, Math.floor((available + gap) / (min + gap)))
+  const chosen = placements
+    .flatMap((placement, index) => (placement ? [{ placement, index }] : []))
+    .sort((a, b) =>
+      Number(b.index === open?.index) - Number(a.index === open?.index)
+      || markers[a.index].importance - markers[b.index].importance
+      || spread(a.index) - spread(b.index))
+    .slice(0, capacity)
+    .sort((a, b) => a.index - b.index)
+  if (!chosen.length) return { placements, even: max }
+
+  // Pictures share the wall evenly. An open one takes its extra width from all the others.
+  const count = chosen.length
+  const shared = available - gap * (count - 1)
+  const even = Math.min(max, shared / count)
+  const isOpen = open !== null && open.size > even && chosen.some(({ index }) => index === open.index)
+  const openSize = isOpen ? Math.min(open.size, shared - (count - 1) * min * 0.72) : even
+  const rest = isOpen && count > 1 ? Math.min(even, (shared - openSize) / (count - 1)) : even
+  const sizes = chosen.map(({ index }) => (isOpen && index === open.index ? openSize : rest))
+
+  // Hang each picture over its date.
+  const starts = settle(chosen.map(({ placement }) => (placement.from + placement.to) / 2), sizes, gap, edge, length - edge)
+  chosen.forEach(({ placement }, i) => {
+    placement.picture = { start: starts[i], size: sizes[i] }
+  })
+  return { placements, even }
 }

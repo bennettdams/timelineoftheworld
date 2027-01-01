@@ -1,3 +1,4 @@
+import '@fontsource-variable/sofia-sans-extra-condensed/wght.css'
 import type { ThreeElements } from '@react-three/fiber'
 import { useEffect, useMemo, useState } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'

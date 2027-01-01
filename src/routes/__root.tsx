@@ -1,11 +1,10 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
-import '@fontsource-variable/sofia-sans/wght.css'
-import '@fontsource-variable/sofia-sans-extra-condensed/wght.css'
+import '@fontsource-variable/archivo/wdth.css'
 import { NotFound } from '../NotFound'
 import '../styles.css'
 
 const icon = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#5b2230"/><path d="M4 23h24M9 23v-6M16 23V8M23 23v-9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#fff"/><path d="M0 9h32M5 32V20M12 32v-7M27 32V20" stroke="#000" stroke-width="3"/><circle cx="19" cy="9" r="6" fill="#d7261e" stroke="#000" stroke-width="3"/></svg>',
 )}`
 
 export const Route = createRootRoute({

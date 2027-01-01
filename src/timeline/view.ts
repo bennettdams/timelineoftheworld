@@ -1,3 +1,4 @@
+import type { Category } from '../events/schema'
 import { TIMELINE_START, today } from './time'
 
 /** The visible stretch of time, in axis years. */
@@ -48,8 +49,8 @@ export function toSearch(view: View) {
   return { from: Number(view.from.toFixed(digits)), to: Number(view.to.toFixed(digits)) }
 }
 
-/** Where the timeline was last, so closing an event leads back to the same spot. */
-export const lastView: { search?: { from?: number; to?: number } } = {}
+/** How the timeline was left, so closing an event leads back to the same spot. `slug` is that event. */
+export const lastView: { search?: { from?: number; to?: number }; category?: Category; slug?: string } = {}
 
 /** The way back to the timeline: the last view, moved along if this event lies outside of it. */
 export function searchAround(position: number) {

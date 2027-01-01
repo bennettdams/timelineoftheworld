@@ -63,6 +63,16 @@ We expect most scenes to fall into one of three types:
 
 A scene can mix types. The steam engine, for example, is both an exploded view and a live diagram of how it runs.
 
+### Interface
+
+The interface is a model-maker's bench. Miniatures hang on a grey wall, and a white folding rule measures them.
+
+- **The rule is time.** On the timeline it carries the dates and ends today. On an event page it carries the steps of the story, with the previous and next events at its ends.
+- **Pictures flow into their dates.** Each event shows a slice of its opening frame. The ground of the picture runs down to the moment, or the years, it belongs to. Pictures get wider as you zoom in, and open when you point at them.
+- **Events come before the scale.** Every event has a peg on the upper edge of the rule, in the colour of its picture and as long as the event lasted, with its year below. The scale runs along the lower edge in grey.
+- **The scenes bring the colour.** The interface is white, grey and black. Red is only "you are here".
+- **One typeface, Archivo.** Its width follows the space: narrow letters for a slice, wide ones for an open picture.
+
 ### Art direction
 
 Every scene is a sculpted miniature. People have carved profiles, expressive poses and simple painted features. Each event opens with a small image of its first frame while the interactive scene starts.

@@ -1,13 +1,12 @@
 import { ClientOnly, createFileRoute, Link, notFound } from '@tanstack/react-router'
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState } from 'react'
 import { findEvent, loadDetails, warmScene } from '../events'
 import { EventNav } from '../events/EventNav'
 import type { EventDetails, HistoryEvent } from '../events/schema'
 import { SceneLoader } from '../scene/SceneLoader'
 import { SceneFallback } from '../scene/SceneMessage'
-import { categoryColor, wallColor } from '../timeline/color'
 import { eventDateLabel, eventExtent, eventYearsLabel } from '../timeline/time'
-import { searchAround } from '../timeline/view'
+import { lastView, searchAround } from '../timeline/view'
 
 export const Route = createFileRoute('/$slug')({
   loader: async ({ params }) => {
@@ -40,20 +39,14 @@ function EventPage() {
 function Event({ event, details }: { event: HistoryEvent; details: EventDetails }) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const { from } = eventExtent(event)
+  useEffect(() => {
+    lastView.slug = event.slug
+  }, [event.slug])
 
   return (
-    <main
-      className="event"
-      style={
-        {
-          '--wall': wallColor(from),
-          '--wall-dark': wallColor(from, -0.09),
-          '--category': categoryColor[event.category],
-        } as CSSProperties
-      }
-    >
+    <main className="event">
       <div className="event-scene">
-        <ClientOnly fallback={<SceneFallback slug={event.slug} />}>
+        <ClientOnly fallback={<SceneFallback slug={event.slug} steps={details.steps} />}>
           <SceneLoader slug={event.slug} details={details} selectedId={selectedId} onSelect={setSelectedId} />
         </ClientOnly>
       </div>
@@ -69,7 +62,6 @@ function Event({ event, details }: { event: HistoryEvent; details: EventDetails 
           Back to timeline
         </Link>
         <header>
-          <p className="event-date">{eventYearsLabel(event)}</p>
           <h1>{event.title}</h1>
           <p className="event-place">
             {event.place}, {eventDateLabel(event)}

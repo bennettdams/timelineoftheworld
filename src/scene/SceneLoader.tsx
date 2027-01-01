@@ -9,6 +9,17 @@ export function SceneLoader(props: SceneProps) {
   const [Scene, setScene] = useState(() => loadedScene(slug))
   const [failed, setFailed] = useState(false)
   const [supported, setSupported] = useState(webGL)
+  const [arrived, setArrived] = useState(false)
+
+  // The browser cancels the opening animation if the picture it is moving gets replaced. Let it finish first.
+  useEffect(() => {
+    let active = true
+    const arrive = () => { if (active) setArrived(true) }
+    const transition = (document as { activeViewTransition?: { finished: Promise<unknown> } | null }).activeViewTransition
+    if (transition) transition.finished.then(arrive, arrive)
+    else arrive()
+    return () => { active = false }
+  }, [])
 
   // A cold GPU can take longer to wake than the preview takes to paint.
   useEffect(() => {
@@ -29,7 +40,7 @@ export function SceneLoader(props: SceneProps) {
 
   if (supported === false) return <SceneMessage>This browser cannot show the 3D scene. The full story is in the text.</SceneMessage>
   if (failed) return <SceneFailure />
-  if (!supported || !Scene) return <SceneFallback slug={slug} />
+  if (!supported || !Scene || !arrived) return <SceneFallback slug={slug} steps={props.details.steps} />
   return <SceneErrorBoundary><Scene {...props} /></SceneErrorBoundary>
 }
 

@@ -1,14 +1,18 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { hasLearned, remember } from '../discovery'
 import { events, thumbnailFor } from '../events'
-import { categories, type HistoryEvent } from '../events/schema'
-import { categoryColor } from './color'
+import { categories, type Category, type HistoryEvent } from '../events/schema'
 import { demoEvents } from './demo'
-import { axisLayout, drawAxis } from './draw'
-import { placeMarkers } from './place'
-import { describeRange, eventExtent, eventYearsLabel } from './time'
+import { drawFlows, drawRule, edgeStrip, stripColor, type Flow, type Label, type Layout } from './draw'
+import { placeMarkers, type Placement } from './place'
+import { describeRange, eventDateLabel, eventExtent, eventYearsLabel } from './time'
 import { clampView, fullView, isClosestView, isFullView, lastView, panView, toSearch, zoomView, type View } from './view'
+
+/** What a marker looks like right now. It glides towards its placement. */
+type Shown = { start: number; size: number; opacity: number }
+/** The events closest to an empty stretch of time. */
+type Nearest = { before?: HistoryEvent; after?: HistoryEvent }
 
 type Hint = 'open' | 'zoom' | 'pan' | 'full' | 'closest' | null
 
@@ -26,25 +30,38 @@ type Props = { from?: number; to?: number; demo?: boolean }
 export function Timeline({ from, to, demo }: Props) {
   const navigate = useNavigate({ from: '/' })
   const rootRef = useRef<HTMLDivElement>(null)
-  const eventsRef = useRef<HTMLElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const wallRef = useRef<HTMLDivElement>(null)
+  const flowsRef = useRef<HTMLCanvasElement>(null)
+  const ruleRef = useRef<HTMLCanvasElement>(null)
   const markerRefs = useRef<(HTMLElement | null)[]>([])
   /** The view lives outside React. Only hints and range changes need a render. */
-  const controls = useRef<{ move: (change: (view: View) => View) => void }>(null)
+  const controls = useRef<{
+    move: (change: (view: View) => View) => void
+    open: (index: number | null) => void
+    show: (category: Category | null) => void
+  }>(null)
   const initial = useRef({ from, to })
   const [range, setRange] = useState('')
   const [hint, setHint] = useState<Hint>(null)
   const [limit, setLimit] = useState<'full' | 'closest' | null>(null)
 
+  const [category, setCategory] = useState<Category | null>(lastView.category ?? null)
+  const [nearest, setNearest] = useState<Nearest | null>(null)
+
   const showDemo = import.meta.env.DEV && demo
-  const shown = useMemo(() => (showDemo ? [...events, ...demoEvents()] : events), [showDemo])
+  const shown = useMemo(
+    () => (showDemo ? [...events, ...demoEvents()].sort((a, b) => eventExtent(a).from - eventExtent(b).from) : events),
+    [showDemo],
+  )
   const shownCategories = categories.filter((category) => shown.some((event) => event.category === category))
 
   useEffect(() => {
     const root = rootRef.current!
-    const column = eventsRef.current!
-    const canvas = canvasRef.current!
-    const ctx = canvas.getContext('2d')!
+    const wall = wallRef.current!
+    const flowsCanvas = flowsRef.current!
+    const ruleCanvas = ruleRef.current!
+    const flowsContext = flowsCanvas.getContext('2d')!
+    const ruleContext = ruleCanvas.getContext('2d')!
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     const start = initial.current
@@ -53,14 +70,17 @@ export function Timeline({ from, to, demo }: Props) {
         ? clampView({ from: start.from, to: start.to })
         : fullView()
     let view = target
-    let layout = axisLayout(root, column)
+    let layout: Layout = { vertical: false, length: 0, depth: 0, wall: 0 }
+    /** Room for a title above its picture. */
+    let titleSpace = 0
+    let opened: number | null = null
+    let empty = ''
     let frame = 0
     let lastTime = 0
     let saveTimer = 0
     let hintTimer = 0
     const zoomLimit = () => isFullView(target) ? 'full' : isClosestView(target) ? 'closest' : null
     setLimit(zoomLimit())
-    let rows: number | null = null
     let learnedPan = hasLearned('pan')
     function suggest(next: Hint) {
       window.clearTimeout(hintTimer)
@@ -69,29 +89,120 @@ export function Timeline({ from, to, demo }: Props) {
     }
     setHint(hasLearned('open') ? null : 'open')
     hintTimer = window.setTimeout(() => suggest(hasLearned('zoom') ? null : 'zoom'), 3400)
-    const markers = shown.map((event) => ({ ...eventExtent(event), importance: event.importance, labelSize: 0 }))
+    const markers = shown.map((event) => ({
+      ...eventExtent(event),
+      importance: event.importance,
+      hidden: lastView.category !== undefined && event.category !== lastView.category,
+    }))
+    const glide: (Shown | null)[] = shown.map(() => null)
+    const strips = new Map<number, HTMLCanvasElement>()
+    let hang = { cover: 0, reach: 0 }
 
-    const draw = () => {
-      const { axis, length, vertical } = layout
-      if (!length) return
-      drawAxis(ctx, layout, view)
-      const placements = placeMarkers(markers, view, length, rows)
-      placements.forEach((placement, i) => {
+    /** Pictures grow with the room they get, and leave enough wall for the eye to follow them down to the rule. */
+    const hangAt = (size: number) => {
+      if (layout.vertical) return { cover: 84, reach: 40 }
+      const space = layout.wall - titleSpace
+      const cover = Math.max(90, Math.min(size * 3, space - Math.max(44, space * 0.3)))
+      return { cover, reach: Math.min(space - cover, space * 0.46) }
+    }
+
+    /** Draws the current view and returns whether anything still moves. `blend` is 1 to skip ahead. */
+    const draw = (blend: number) => {
+      const { length, vertical } = layout
+      if (!length) return false
+
+      const edge = vertical ? 2 : root.clientWidth < 1000 ? 18 : 36
+      const gap = vertical ? 5 : 6
+      const min = vertical ? 46 : 80
+      const space = layout.wall - titleSpace
+      const room = { length, min, max: vertical ? 120 : Math.min(space * 1.4, length * 0.44), gap, edge }
+      const openSize = vertical ? 0 : Math.min(length * 0.3, space * 0.9)
+      const { placements, even } = placeMarkers(markers, view, { ...room, open: opened === null ? null : { index: opened, size: openSize } })
+
+      const target = hangAt(even)
+      let moving = false
+      const approach = (from: number, to: number, close: number) => {
+        if (Math.abs(to - from) < close) return to
+        if (blend < 1) moving = true
+        return from + (to - from) * blend
+      }
+      hang = hang.cover
+        ? { cover: approach(hang.cover, target.cover, 0.4), reach: approach(hang.reach, target.reach, 0.4) }
+        : target
+
+      const flows: Flow[] = []
+      placements.forEach((placement: Placement | null, i) => {
         const element = markerRefs.current[i]
         if (!element) return
-        element.dataset.state = !placement ? 'away' : placement.row === -1 ? 'dot' : 'open'
-        if (!placement) return
-        element.dataset.flipped = `${placement.flipped}`
-        element.style.transform = vertical
-          ? `translateY(${placement.position}px)`
-          : `translate(${placement.position}px, ${axis}px)`
-        if (vertical) element.style.setProperty('--label-offset', `${placement.labelOffset}px`)
-        element.style.opacity = `${placement.opacity}`
-        element.style.setProperty('--row', `${Math.max(0, placement.row)}`)
-        element.style.setProperty('--bar-start', `${placement.barStart - placement.position}px`)
-        element.style.setProperty('--bar-length', `${placement.barLength}px`)
+        const picture = placement?.picture
+        const before = glide[i]
+        if (!placement || (!picture && !before)) {
+          glide[i] = null
+          element.dataset.state = placement ? 'mark' : 'away'
+        } else {
+          // Pictures unfold from their date and fold back into it.
+          const middle = (placement.from + placement.to) / 2
+          const goal = picture ? { ...picture, opacity: placement.opacity } : { start: middle, size: 0, opacity: 0 }
+          const from = before ?? { start: middle, size: 0, opacity: 0 }
+          const next = {
+            start: approach(from.start, goal.start, 0.3),
+            size: approach(from.size, goal.size, 0.3),
+            opacity: approach(from.opacity, goal.opacity, 0.01),
+          }
+          glide[i] = !picture && next.opacity === 0 ? null : next
+          element.dataset.state = glide[i] ? 'open' : 'mark'
+          const { style } = element
+          style.setProperty('--start', `${next.start}px`)
+          style.setProperty('--size', `${next.size}px`)
+          style.setProperty('--shown', `${next.opacity}`)
+          if (picture) {
+            style.setProperty('--room', `${Math.round(picture.size)}`)
+            element.dataset.wide = `${!vertical && picture.size >= 230}`
+            // A title this long takes two lines, which leaves one for the summary.
+            element.dataset.long = `${shown[i].title.length * (picture.size < 260 ? 12 : 14) > picture.size}`
+          }
+          const strip = strips.get(i)
+          if (strip && next.size > 1) {
+            flows.push({ strip, ...next, cover: hang.cover, from: placement.from, to: placement.to })
+          }
+        }
+        if (placement) {
+          element.style.setProperty('--from', `${placement.from}px`)
+          element.style.setProperty('--length', `${placement.to - placement.from}px`)
+        }
       })
+      // Whole pixels, so that the pictures and the flows meet without a gap.
+      const reach = Math.round(hang.reach)
+      wall.style.setProperty('--cover', `${Math.round(hang.cover)}px`)
+      wall.style.setProperty('--reach', `${reach}px`)
+      drawFlows(flowsContext, layout, flows, reach)
+
+      // Close up, the day matters. A period that is long enough on screen names its end as well.
+      const dateLabel = view.to - view.from < 5 ? eventDateLabel : eventYearsLabel
+      const labels = placements.flatMap((placement, i): Label[] => {
+        if (!placement?.picture || placement.opacity < 0.5) return []
+        const { from, to } = placement
+        const text = dateLabel(shown[i])
+        return [{ at: (from + to) / 2, text: to - from > text.length * 9 ? text : text.split(' to ')[0], open: i === opened }]
+      })
+      drawRule(ruleContext, layout, view, labels)
+
+      // In an empty stretch of time, point to the events on either side.
+      let found: Nearest | null = null
+      if (!placements.some(Boolean)) {
+        const visible = shown.filter((_, i) => !markers[i].hidden)
+        found = {
+          before: visible.findLast((event) => eventExtent(event).to <= view.from),
+          after: visible.find((event) => eventExtent(event).from >= view.to),
+        }
+      }
+      const key = found ? `${found.before?.slug} ${found.after?.slug}` : ''
+      if (key !== empty) {
+        empty = key
+        setNearest(found)
+      }
       root.dataset.ready = 'true'
+      return moving
     }
 
     const save = () => {
@@ -109,8 +220,8 @@ export function Timeline({ from, to, demo }: Props) {
       const distance = Math.abs(target.from - view.from) + Math.abs(target.to - view.to)
       const settled = distance < (target.to - target.from) * 0.0004
       if (settled) view = target
-      draw()
-      frame = settled ? 0 : requestAnimationFrame(tick)
+      const moving = draw(blend)
+      frame = settled && !moving ? 0 : requestAnimationFrame(tick)
     }
 
     const wake = () => {
@@ -143,37 +254,81 @@ export function Timeline({ from, to, demo }: Props) {
       window.clearTimeout(saveTimer)
       saveTimer = window.setTimeout(save, 300)
     }
-    controls.current = { move }
-
-    const resize = () => {
-      layout = axisLayout(root, column)
-      const rowHeight = parseFloat(getComputedStyle(column).getPropertyValue('--row-height'))
-      const header = root.querySelector('header')!.getBoundingClientRect().bottom
-      rows = layout.vertical ? null : Math.max(1, Math.floor((layout.axis - header - 16) / rowHeight))
-      const ratio = Math.min(2, window.devicePixelRatio)
-      canvas.width = layout.width * ratio
-      canvas.height = layout.height * ratio
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-      markers.forEach((marker, i) => {
-        const label = markerRefs.current[i]?.querySelector<HTMLElement>('.marker-label')
-        marker.labelSize = label ? (layout.vertical ? label.offsetHeight : label.offsetWidth) : 0
-      })
-      draw()
+    controls.current = {
+      move,
+      open: (index) => {
+        if (opened === index || root.dataset.dragging) return
+        opened = index
+        wake()
+      },
+      show: (category) => {
+        lastView.category = category ?? undefined
+        markers.forEach((marker, i) => {
+          marker.hidden = category !== null && shown[i].category !== category
+        })
+        opened = null
+        wake()
+      },
     }
+
+    const fit = (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
+      const ratio = Math.min(2, window.devicePixelRatio)
+      canvas.width = canvas.clientWidth * ratio
+      canvas.height = canvas.clientHeight * ratio
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+    }
+    const resize = () => {
+      const { clientWidth: width, clientHeight: height } = ruleCanvas
+      const vertical = height > width
+      if (vertical !== layout.vertical) strips.clear()
+      layout = {
+        vertical,
+        length: vertical ? height : width,
+        depth: vertical ? width : height,
+        wall: vertical ? wall.clientWidth : wall.clientHeight,
+      }
+      titleSpace = parseFloat(getComputedStyle(wall).getPropertyValue('--title-space'))
+      fit(flowsCanvas, flowsContext)
+      fit(ruleCanvas, ruleContext)
+      readStrips()
+      hang = { cover: 0, reach: 0 }
+      draw(1)
+    }
+    const readStrips = () => {
+      markerRefs.current.forEach((element, i) => {
+        const image = element?.querySelector('img')
+        if (!element || !image?.complete || !image.naturalWidth || strips.has(i)) return
+        const strip = edgeStrip(image, layout.vertical)
+        strips.set(i, strip)
+        element.style.setProperty('--tone', stripColor(strip))
+      })
+    }
+    const onLoad = () => {
+      readStrips()
+      wake()
+    }
+    // Load events do not bubble, but they can be captured.
+    wall.addEventListener('load', onLoad, true)
     const observer = new ResizeObserver(resize)
-    observer.observe(root)
-    observer.observe(column)
+    observer.observe(wall)
+    observer.observe(ruleCanvas)
+    resize()
     setRange(describeRange(target.from, target.to))
     lastView.search = toSearch(target)
 
+    // Coming back from an event, its scene shrinks into the picture it came from.
+    const origin = shown.findIndex((event) => event.slug === lastView.slug)
+    const originPicture = markerRefs.current[origin]?.querySelector<HTMLElement>('.marker-picture')
+    if (originPicture) originPicture.style.viewTransitionName = 'event-scene'
+
     let mounted = true
-    const family = '"Sofia Sans Extra Condensed Variable"'
-    Promise.all([document.fonts.load(`750 40px ${family}`), document.fonts.load(`600 20px ${family}`)]).then(() => {
-      if (mounted) resize()
+    const family = '"Archivo Variable"'
+    Promise.all([document.fonts.load(`800 extra-condensed 40px ${family}`), document.fonts.load(`650 condensed 20px ${family}`)]).then(() => {
+      if (mounted) draw(1)
     })
 
     const coordinate = (event: globalThis.MouseEvent) =>
-      layout.vertical ? event.clientY - layout.offset : event.clientX
+      layout.vertical ? event.clientY - wall.getBoundingClientRect().top : event.clientX
 
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
@@ -212,6 +367,7 @@ export function Timeline({ from, to, demo }: Props) {
       if (!dragged && pointers.size === 1 && Math.abs(coordinate(event) - press) < 5) return
       if (!dragged) {
         dragged = true
+        controls.current?.open(null)
         root.dataset.dragging = 'true'
         for (const id of pointers.keys()) root.setPointerCapture(id)
       }
@@ -271,6 +427,7 @@ export function Timeline({ from, to, demo }: Props) {
     return () => {
       mounted = false
       observer.disconnect()
+      wall.removeEventListener('load', onLoad, true)
       cancelAnimationFrame(frame)
       window.clearTimeout(saveTimer)
       window.clearTimeout(hintTimer)
@@ -287,9 +444,7 @@ export function Timeline({ from, to, demo }: Props) {
 
   const move = (change: (view: View) => View) => controls.current?.move(change)
 
-  /** Brings an event into view when it is reached with the keyboard. */
-  const reveal = (event: HistoryEvent, element: HTMLElement) => {
-    if (!element.matches(':focus-visible')) return
+  const goTo = (event: HistoryEvent) => {
     const { from: start } = eventExtent(event)
     move((v) => {
       const span = v.to - v.from
@@ -297,14 +452,18 @@ export function Timeline({ from, to, demo }: Props) {
     })
   }
 
+  const choose = (next: Category | null) => {
+    setCategory(next)
+    controls.current?.show(next)
+  }
+
   return (
     <main className="timeline" ref={rootRef} data-hint={hint}>
-      <canvas ref={canvasRef} className="timeline-axis" aria-hidden="true" />
       <header className="timeline-header">
         <h1>Timeline of the World</h1>
         <div className="timeline-guide">
-          <strong><span className="hint-mouse">Click</span><span className="hint-touch">Tap</span> an event to explore it in 3D</strong>
-          <p role="status">
+          <p><span className="hint-mouse">Click</span><span className="hint-touch">Tap</span> an event to explore it in 3D.</p>
+          <p role="status" className="timeline-hint">
             {hint === 'pan' ? (
               <><span className="drag-icon" aria-hidden="true">↔</span> Drag to move through time</>
             ) : (
@@ -323,70 +482,84 @@ export function Timeline({ from, to, demo }: Props) {
         </div>
       </header>
 
-      <nav ref={eventsRef} className="timeline-events" aria-label="Events">
-        {shown.map((event, i) => {
-          const thumbnail = thumbnailFor(event.slug)
-          const content = (
-            <>
-              <span className="marker-bar" />
-              <span className="marker-stem" />
-              <span className="marker-label">
-                {thumbnail && <img src={thumbnail} alt="" draggable={false} loading="lazy" />}
-                <span className="marker-copy">
-                  <span className="marker-title">{event.title}</span>
-                  <span className="marker-years">{eventYearsLabel(event)}</span>
+      <div className="timeline-wall" ref={wallRef}>
+        <canvas ref={flowsRef} className="timeline-flows" aria-hidden="true" />
+        <nav aria-label="Events" onPointerLeave={() => controls.current?.open(null)}>
+          {shown.map((event, i) => {
+            const thumbnail = thumbnailFor(event.slug)
+            const content = (
+              <>
+                <span className="marker-body">
+                  <span className="marker-copy">
+                    <span className="marker-title">{event.title}</span>
+                    <span className="marker-years">{eventYearsLabel(event)}</span>
+                    <span className="marker-summary">{event.summary}</span>
+                  </span>
+                  <span className="marker-picture">
+                    {thumbnail && <img src={thumbnail} alt="" draggable={false} loading="lazy" />}
+                  </span>
                 </span>
-                {!event.slug.startsWith('demo-') && (
-                  <svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true">
-                    <path d="m2 2 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                  </svg>
-                )}
-              </span>
-            </>
-          )
-          const common = {
-            className: 'marker',
-            style: { '--category': categoryColor[event.category] } as CSSProperties,
-            'data-state': 'away',
-          }
-          const ref = (element: HTMLElement | null) => {
-            markerRefs.current[i] = element
-          }
-          if (event.slug.startsWith('demo-')) {
-            return <span key={event.slug} ref={ref} {...common}>{content}</span>
-          }
-          return (
-            <Link
-              key={event.slug}
-              ref={ref}
-              to="/$slug"
-              params={{ slug: event.slug }}
-              viewTransition
-              draggable={false}
-              title={event.summary}
-              onFocus={(e) => reveal(event, e.currentTarget)}
-              onClick={(e: MouseEvent<HTMLAnchorElement>) => {
-                remember('open')
-                setHint(null)
-                // The title moves to its place on the event page.
-                e.currentTarget.querySelector<HTMLElement>('.marker-title')!.style.viewTransitionName = 'event-title'
-              }}
-              {...common}
-            >
-              {content}
-            </Link>
-          )
-        })}
-      </nav>
+                <span className="marker-mark" />
+              </>
+            )
+            const common = { className: 'marker', 'data-state': 'away' }
+            const ref = (element: HTMLElement | null) => {
+              markerRefs.current[i] = element
+            }
+            if (event.slug.startsWith('demo-')) {
+              return <span key={event.slug} ref={ref} {...common}>{content}</span>
+            }
+            return (
+              <Link
+                key={event.slug}
+                ref={ref}
+                to="/$slug"
+                params={{ slug: event.slug }}
+                viewTransition
+                draggable={false}
+                onPointerEnter={(e) => e.pointerType === 'mouse' && controls.current?.open(i)}
+                onFocus={(e) => {
+                  if (!e.currentTarget.matches(':focus-visible')) return
+                  goTo(event)
+                  controls.current?.open(i)
+                }}
+                onBlur={() => controls.current?.open(null)}
+                onClick={(e) => {
+                  remember('open')
+                  setHint(null)
+                  // The picture grows into the scene on the event page.
+                  for (const marker of markerRefs.current) {
+                    const picture = marker?.querySelector<HTMLElement>('.marker-picture')
+                    if (picture) picture.style.viewTransitionName = marker === e.currentTarget ? 'event-scene' : ''
+                  }
+                }}
+                {...common}
+              >
+                {content}
+              </Link>
+            )
+          })}
+        </nav>
+        {nearest && (
+          <div className="timeline-empty">
+            <p>No {category ? `${category} events` : 'events'} here yet</p>
+            {nearest.before && <button type="button" onClick={() => goTo(nearest.before!)}>Earlier: {nearest.before.title}</button>}
+            {nearest.after && <button type="button" onClick={() => goTo(nearest.after!)}>Later: {nearest.after.title}</button>}
+          </div>
+        )}
+      </div>
+
+      <canvas ref={ruleRef} className="timeline-rule" aria-hidden="true" />
 
       <footer className="timeline-footer">
-        <ul className="legend" aria-label="Categories">
-          {shownCategories.map((category) => (
-            <li key={category} style={{ '--category': categoryColor[category] } as CSSProperties}>
-              {category[0].toUpperCase() + category.slice(1)}
-            </li>
+        <div className="filter" role="group" aria-label="Show events about">
+          <button type="button" aria-pressed={category === null} onClick={() => choose(null)}>Everything</button>
+          {shownCategories.map((name) => (
+            <button key={name} type="button" aria-pressed={category === name} onClick={() => choose(name)}>
+              {name[0].toUpperCase() + name.slice(1)}
+            </button>
           ))}
-        </ul>
+        </div>
         <p className="range" aria-live="polite">{range}</p>
         <div className="zoom-buttons">
           <button type="button" onClick={() => move(fullView)}>All of history</button>
