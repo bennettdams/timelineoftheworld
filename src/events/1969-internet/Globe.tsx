@@ -148,17 +148,16 @@ function Earth({ view }: { view: RefObject<View> }) {
     <group rotation-y={-Math.PI / 2}>
       <group ref={layers}>
         <mesh geometry={sphere()} receiveShadow raycast={() => null}>
-          <meshPhongMaterial map={sea()} specular="#32508c" shininess={22} />
+          <meshStandardMaterial map={sea()} roughness={0.45} />
         </mesh>
         {Array.from({ length: LAYERS }, (_, i) => (
           <mesh key={i} geometry={sphere()} receiveShadow raycast={() => null}>
-            <meshPhongMaterial
+            <meshStandardMaterial
               color={i === LAYERS - 1 ? '#5fa38f' : i === 0 ? '#3c7f86' : '#8cc3a0'}
               alphaMap={texture}
               alphaTest={0.4 + i * 0.045}
               alphaToCoverage
-              specular="#10201c"
-              shininess={6}
+              roughness={0.86}
             />
           </mesh>
         ))}
@@ -362,11 +361,11 @@ function Crowd({ position }: { position: Clock }) {
 }
 
 const metal = {
-  hull: { tint: '#d95630', tile: 1, gloss: 0.25 },
-  cream: { tint: '#ffe6bc', tile: 1, gloss: 0.22 },
-  dark: { tint: '#27304f', tile: 1, gloss: 0.2 },
-  panel: { tint: '#3f6fd0', tile: 1, gloss: 0.42 },
-  gold: { tint: '#ffb43c', tile: 1, gloss: 0.42 },
+  hull: { material: 'enamel', tint: '#d95630', tile: 1 },
+  cream: { material: 'enamel', tint: '#ffe6bc', tile: 1 },
+  dark: { material: 'rubber', tint: '#27304f', tile: 1 },
+  panel: { material: 'enamel', tint: '#3f6fd0', tile: 1 },
+  gold: { material: 'foil', tint: '#ffb43c', tile: 1 },
 } satisfies Record<string, SurfaceLook>
 
 const satellite = cachedModel(() => build(metal, (kit) => {

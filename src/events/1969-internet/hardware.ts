@@ -2,12 +2,12 @@ import { build } from '../../scene/kit'
 import type { SurfaceLook } from '../../scene/Surface'
 
 export const LOOKS = {
-  casing: { finish: 'metal', tint: '#628095', tile: 1, gloss: 0.19 },
-  ivory: { finish: 'metal', tint: '#ffe6bd', tile: 1, gloss: 0.24 },
+  casing: { material: 'enamel', tint: '#628095', tile: 1 },
+  ivory: { material: 'enamel', tint: '#ffe6bd', tile: 1 },
   well: { tint: '#6f503e', tile: 1 },
-  reel: { tint: '#ffe8c9', tile: 1, gloss: 0.22 },
-  hub: { tint: '#604e47', tile: 1, gloss: 0.17 },
-  panel: { tint: '#466177', tile: 1 },
+  reel: { material: 'enamel', tint: '#ffe8c9', tile: 1 },
+  hub: { material: 'rubber', tint: '#604e47', tile: 1 },
+  panel: { material: 'enamel', tint: '#466177', tile: 1 },
 } satisfies Record<string, SurfaceLook>
 
 export function imp() {

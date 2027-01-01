@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Matrix4, Spherical, Vector3, type Group } from 'three'
 import { clamp01, ramp, usePlaying } from '../../scene/motion'
 import { Part } from '../../scene/Part'
+import { block, ground, lighting } from '../../scene/lighting'
 import { SceneFrame } from '../../scene/SceneFrame'
 import { Built, BuiltMany, Contact, Surface } from '../../scene/Surface'
 import type { SceneProps } from '../../scene/types'
@@ -25,7 +26,7 @@ function phaseAt(t: number) {
 const target: [number, number, number] = [0, 1.94, 0]
 const opening: [number, number, number] = [1.65, 4.8, 15.92]
 const center = new Vector3(...target)
-const clay = { tint: '#d58b57', tile: 1, finish: 'clay' } as const
+const clay = { tint: '#d58b57', tile: 1, material: 'clay' } as const
 type Practice = { kind: 'press'; count: number } | { kind: 'draw'; count: number; trace: number }
 
 function instruction(practice: Practice | null, answer: number | null, mystery: number) {
@@ -44,6 +45,17 @@ function instruction(practice: Practice | null, answer: number | null, mystery: 
     ? { title: 'You read the account', text: `The ${mystery === 1 ? 'single hollow stands' : mystery + ' hollows stand'} for ${mystery === 1 ? 'one measure' : mystery + ' measures'}. The stalk tells you the storekeeper counted barley.` }
     : { title: 'Try again', text: 'Count just the oval hollows. The strokes on the right tell you what was measured.' }
 }
+
+// The tablet rests above the woven work surface, several metres above the street.
+const benchLight = lighting({
+  center: [0, 2, 0], size: [18, 5, 12], sky: '#b3cfff',
+  sun: { from: [-1.2, 0.83, 0.47], color: '#ffdfa8', strength: 3.8 },
+  reflectors: [
+    ground(-3.1, city.sand.tint),
+    block([-7.2, -0.56, -4.1], [7.2, 0, 4.1], looks.linen.tint),
+    block([-1.96, 0, -1.2], [1.96, 0.3, 0.54], looks.rim.tint),
+  ],
+})
 
 export default function Scene(props: SceneProps) {
   const [playing, setPlaying] = usePlaying()
@@ -128,8 +140,9 @@ export default function Scene(props: SceneProps) {
     <SceneFrame
       {...props}
       camera={{ position: opening, target, minDistance: 6.5, maxDistance: 20, lowest: 0, fov: 29 }}
-      sun={{ from: [-1, 1.26, 0.68], color: '#ffebca', strength: 2.45 }}
-      haze={{ color: '#ffe1b4', near: 18.5, far: 49 }}
+      lighting={benchLight}
+      fill={<hemisphereLight args={['#bed4ff', '#ffd19b', 0.84]} />}
+      haze={{ color: '#ffdaa1', zenith: '#85bdee', near: 15.8, far: 43 }}
       shadowSize={7.8}
       shadowCenter={target}
       step={step} position={position} playing={running} ended={ended}
@@ -167,7 +180,8 @@ function Workshop() {
   const trees = useMemo(() => palms.map(([x, y, z], i) => new Matrix4().makeScale(1, 1 + 0.12 * Math.sin(i * 2), 1).setPosition(x, y, z)), [])
   return <>
     <group position-y={-3.1}>
-      <Built looks={city} parts={town.streets} castShadow={false} />
+      {/* Uruk is a distant backdrop at a different scale from the writing table. */}
+      <Built looks={city} parts={town.streets} castShadow={false} receiveShadow={false} />
       <BuiltMany looks={city} parts={town.palm} copies={trees} castShadow={false} />
       <Part id="temple" position={[-12.6, 0, -20.5]} rotation-y={0.28} labelAt={[0, 7.5, 0]}>
         <Built looks={city} parts={town.temple} castShadow={false} />

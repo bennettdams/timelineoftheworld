@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import { usePlaying } from '../../scene/motion'
+import { globe, ground, lighting } from '../../scene/lighting'
 import { SceneFrame } from '../../scene/SceneFrame'
 import type { SceneProps } from '../../scene/types'
 import { Counter } from './Counter'
@@ -26,6 +27,19 @@ const APPEARANCES: Record<string, [from: number, to: number, best: number]> = {
   cables: [5.2, 6, 5.6],
   constellation: [5.3, 6, 5.7],
 }
+
+// Keep the travelling signal luminous over the tabletop and the ocean.
+const desk = lighting({
+  center: [0, 1, 0], size: [62, 12, 62], sky: '#c6ddff', skyPower: 0.39,
+  sun: { from: [-0.58, 1.18, 0.45], color: '#fff0d9', strength: 2.9 },
+  reflectors: [ground(0, '#526ea5')],
+})
+const globeLight = lighting({
+  center: [0, 1, 0], size: [32, 32, 32], sky: '#a9ceff', skyPower: 0.34,
+  // The globe shrinks towards a radius of 4.05. Keep its proxy inside the
+  // smallest view so an invisible shell never shades the moving satellites.
+  capture: [0, 3, 7], sun: desk.sun, reflectors: [globe(TARGET, 4, '#4778a2')],
+})
 
 export default function Scene(props: SceneProps) {
   const { selectedId } = props
@@ -86,7 +100,11 @@ export default function Scene(props: SceneProps) {
         // On the ground, stay above it. In space, look from below as well.
         lowest: experiment || step === 0 ? 0.05 : -0.75,
       }}
-      sun={{ from: [-0.75, 1.1, 0.45], color: '#ffe9c9', strength: 2.96 }}
+      lighting={experiment || step === 0 ? desk : globeLight}
+      fill={<>
+        <hemisphereLight args={['#a8caff', '#a098be', 0.84]} />
+        <directionalLight position={[2, 2, -4]} color="#91dbff" intensity={0.78} />
+      </>}
       haze={{ color: '#354671', near: 20, far: 39 }}
       shadowSize={10}
       {...(experiment ? network.player : story)}
@@ -186,7 +204,7 @@ function Table() {
   return (
     <mesh rotation-x={-Math.PI / 2} receiveShadow>
       <planeGeometry args={[32, 32]} />
-      <meshLambertMaterial map={map} />
+      <meshStandardMaterial map={map} />
     </mesh>
   )
 }

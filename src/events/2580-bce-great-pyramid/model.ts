@@ -5,14 +5,14 @@ import { seeded } from '../../scene/motion'
 import type { SurfaceLook } from '../../scene/Surface'
 
 export const looks = {
-  casing: { tint: '#fff3d4', tile: 1.8, finish: 'brick' },
-  core: { finish: 'plaster', tint: '#d99c57', tile: 1 },
-  sand: { finish: 'clay', tint: '#e8b477', tile: 3 },
-  rock: { finish: 'plaster', tint: '#b37454', tile: 1 },
-  wood: { tint: '#543026', tile: 2, grain: 'v', finish: 'wood' },
-  brass: { tint: '#e9a549', tile: 1, gloss: 0.45 },
+  casing: { material: 'limestone', tint: '#fff3d4', tile: 1.8 },
+  core: { material: 'plaster', tint: '#d99c57', tile: 1 },
+  sand: { material: 'sand', tint: '#e8b477', tile: 3 },
+  rock: { material: 'plaster', tint: '#b37454', tile: 1 },
+  wood: { tint: '#543026', tile: 2, grain: 'v', material: 'oak' },
+  brass: { material: 'bronze', tint: '#e9a549', tile: 1 },
   passage: { tint: '#172239', tile: 1, glow: '#6fd8ff' },
-  granite: { finish: 'plaster', tint: '#a94f3c', tile: 1 },
+  granite: { material: 'granite', tint: '#a94f3c', tile: 1 },
 } satisfies Record<string, SurfaceLook>
 
 type Point = [number, number]

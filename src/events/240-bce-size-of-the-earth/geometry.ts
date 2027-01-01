@@ -18,6 +18,35 @@ export function bendPoint(x: number, y: number, bend: number): [number, number] 
   return [(radius + y) * Math.sin(x * bend), (radius + y) * Math.cos(x * bend) - radius]
 }
 
+/** The sun is overhead in Syene when its declination equals the latitude there, at the summer solstice. */
+const TROPIC = (23.4 * Math.PI) / 180
+
+/**
+ * Points from the ground to the sun. `hour` is in degrees: 15 for each hour, and 0 at noon.
+ * North is towards negative x and east towards negative z.
+ */
+export function sunAt(hour: number, to = new Vector3()) {
+  const turn = (hour * Math.PI) / 180
+  const [sin, cos] = [Math.sin(TROPIC), Math.cos(TROPIC)]
+  return to.set(-sin * cos * (1 - Math.cos(turn)), sin * sin + cos * cos * Math.cos(turn), cos * Math.sin(turn))
+}
+
+/**
+ * Follows sunlight past `from` until it meets the ground, a cylinder along z.
+ * `top` is the ground in Syene, where the cylinder is highest.
+ */
+export function landing(from: Vector3, sun: Vector3, top: Vector3, radius: number, to: Vector3) {
+  let distance = (from.y - top.y) / sun.y
+  if (radius !== Infinity) {
+    const x = from.x - top.x
+    const y = from.y - top.y + radius
+    const a = sun.x ** 2 + sun.y ** 2
+    const b = x * sun.x + y * sun.y
+    distance = (b - Math.sqrt(Math.max(0, b ** 2 - a * (x ** 2 + y ** 2 - radius ** 2)))) / a
+  }
+  return to.copy(from).addScaledVector(sun, -distance)
+}
+
 const everywhere = new Sphere(new Vector3(), 80)
 
 /** A copy that can be bent. The flat original stays untouched, because all visits share it. */

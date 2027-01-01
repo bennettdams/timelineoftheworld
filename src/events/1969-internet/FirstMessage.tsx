@@ -1,3 +1,4 @@
+import { Glow } from '../../scene/Glow'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { CanvasTexture, DoubleSide, SRGBColorSpace, type Group, type Mesh, type MeshBasicMaterial, type PointLight } from 'three'
@@ -32,7 +33,7 @@ export function FirstMessage({ position, running }: Props) {
       <Part id="link" labelAt={[0, 2.1, 1.4]}>
         <mesh castShadow>
           <tubeGeometry args={[cable, 96, 0.119, 12]} />
-          <Paint color="#ffad2e" gloss={0.28} />
+          <Paint color="#ffad2e" material="rubber" />
         </mesh>
       </Part>
       <Signal position={position} />
@@ -44,10 +45,12 @@ function Station({ sender, position, running }: { sender: boolean; position: Clo
   const side = sender ? -1 : 1
   const site = sender ? 'ucla' : 'sri'
   const lamp = useRef<MeshBasicMaterial>(null)
+  const spill = useRef<PointLight>(null)
   useFrame(() => {
     const t = position.current
     const crashed = !sender && t >= arrival[2] && t < 3
     lamp.current!.color.set(crashed ? '#ff3824' : '#69ffd3')
+    spill.current!.color.copy(lamp.current!.color)
   })
 
   return (
@@ -66,6 +69,7 @@ function Station({ sender, position, running }: { sender: boolean; position: Clo
           <mesh position={[1.37, 1.44, 0.26]}>
             <sphereGeometry args={[0.098, 12, 8]} />
             <meshBasicMaterial ref={lamp} />
+            <pointLight ref={spill} position-z={0.11} distance={1.35} intensity={0.95} />
           </mesh>
         </Part>
       </group>
@@ -183,7 +187,7 @@ function Printout({ position, sender }: { position: Clock; sender: boolean }) {
 
   return (
     <mesh geometry={sheet()} castShadow>
-      <meshPhongMaterial map={texture} side={DoubleSide} />
+      <meshStandardMaterial map={texture} side={DoubleSide} roughness={0.94} />
     </mesh>
   )
 }
@@ -207,6 +211,7 @@ function Signal({ position }: { position: Clock }) {
   })
   return (
     <group ref={signal}>
+      <Glow at={[0, 0.09, 0]} size={1.57} color="#ffca59" opacity={0.69} />
       <pointLight ref={glow} position-y={0.26} intensity={3.2} distance={2.25} />
       <mesh>
         <sphereGeometry args={[0.184, 20, 12]} />

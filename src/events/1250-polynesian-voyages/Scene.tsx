@@ -4,12 +4,13 @@ import { Spherical, Vector3, type Group } from 'three'
 import { type Vec } from '../../scene/kit'
 import { approach, ramp, usePlaying } from '../../scene/motion'
 import { Part } from '../../scene/Part'
+import { ground, lighting } from '../../scene/lighting'
 import { SceneFrame } from '../../scene/SceneFrame'
 import { Built } from '../../scene/Surface'
 import type { SceneProps } from '../../scene/types'
 import { canoe, looks, OFFSET } from './canoe'
 import { Landfall, Pacific } from './Landfall'
-import { Ocean, type WaterView } from './Ocean'
+import { MOON, Ocean, type WaterView } from './Ocean'
 
 const durations = [8, 11, 11, 11, 10]
 const target: Vec = [0, 3.1, 0]
@@ -25,6 +26,19 @@ function feedback(turn: number, clouds: boolean) {
     : turn === 0 ? 'The star is straight ahead. Notice how the swells meet both bows at once, then try it under clouds.' : 'Look along the gold dashes from the right bow. Steer until they point towards the bright star.'
   return { title, text }
 }
+
+// The moon vector also drives the glint in Ocean. When clouds cover it,
+// the sky becomes the main source and the directional shadow nearly vanishes.
+function seaLight(color: string, strength: number, sky: string, skyPower: number) {
+  return lighting({
+    center: [0, 3.8, 0], size: [17, 9.5, 13], sky, skyPower,
+    sun: { from: MOON, color, strength },
+    reflectors: [ground(0, '#428faa')],
+  })
+}
+const moonlight = seaLight('#fff2d6', 3.1, '#bacfff', 0.49)
+const cloudLight = seaLight('#c9ddff', 0.18, '#b8cced', 0.62)
+const twilight = seaLight('#ffd29b', 3.4, '#ffd5b5', 0.62)
 
 export default function Scene(props: SceneProps) {
   const [playing, setPlaying] = usePlaying()
@@ -49,11 +63,18 @@ export default function Scene(props: SceneProps) {
     setTurn(covered ? 16 : -14)
   }
 
+  const sky = props.selectedId === null ? step : 0
+  const overcast = sky === 2
+  const dusk = sky === 3
   return (
     <SceneFrame
       {...props}
       camera={{ position: opening, target, minDistance: 6, maxDistance: 37, lowest: 0 }}
-      sun={{ from: [-0.75, 1, 0.62], color: '#ffdfaf', strength: 2.15 }}
+      lighting={overcast ? cloudLight : dusk ? twilight : moonlight}
+      fill={<>
+        <hemisphereLight args={['#b7cbff', '#65cce7', 0.82]} />
+        <directionalLight position={[-3, 1, 4]} color={dusk ? '#ffb971' : '#ffc7a6'} intensity={overcast ? 0.29 : dusk ? 1.76 : 1.17} />
+      </>}
       haze={{ color: '#b793a3', near: 25, far: 87 }}
       shadowSize={8}
       shadowCenter={target}

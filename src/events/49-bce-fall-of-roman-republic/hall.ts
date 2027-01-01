@@ -4,27 +4,31 @@ import type { SurfaceLook } from '../../scene/Surface'
 
 /** One unit is about a metre. The camera looks along -z, the statue stands at -x and the door at +x. */
 export const LOOKS = {
-  floor: { tile: 2.6, tint: '#f1c99b' },
-  inlay: { tile: 1.6, tint: '#b4583e' },
-  marble: { tile: 1.7, tint: '#f3dfc7' },
-  bench: { tile: 1.9, tint: '#dac0b4' },
-  plaster: { tile: 2.6, tint: '#edbd91' },
-  dado: { tile: 2.1, tint: '#c4553c' },
+  floor: { material: 'marble', tile: 2.6, tint: '#f1c99b' },
+  inlay: { material: 'marble', tile: 1.6, tint: '#b4583e' },
+  marble: { material: 'marble', tile: 1.7, tint: '#f3dfc7' },
+  bench: { material: 'marble', tile: 1.9, tint: '#dac0b4' },
+  plaster: { material: 'plaster', tile: 2.6, tint: '#edbd91' },
+  dado: { material: 'plaster', tile: 2.1, tint: '#c4553c' },
   recess: { tile: 1.8, tint: '#7a5570' },
   cut: { tile: 1.4, tint: '#d99b78' },
-  roof: { tile: 1.7, tint: '#d67d58' },
-  gold: { gloss: 0.54, tile: 0.6, tint: '#eca236' },
-  bronze: { gloss: 0.26, tile: 0.7, tint: '#8d6a4a' },
-  ground: { tile: 3.6, tint: '#f0bd8c' },
+  roof: { material: 'clay', tile: 1.7, tint: '#d67d58' },
+  gold: { material: 'bronze', tile: 0.6, tint: '#eca236' },
+  bronze: { material: 'bronze', tile: 0.7, tint: '#8d6a4a' },
+  ground: { material: 'clay', tile: 3.6, tint: '#d2a385' },
   lawn: { tile: 3, tint: '#aab061' },
-  oak: { tile: 1.15, tint: '#9b5836' },
+  oak: { material: 'oak', grain: 'v', tile: 1.15, tint: '#9b5836' },
 } satisfies Record<string, SurfaceLook>
 
 type HallKit = Kit<keyof typeof LOOKS>
 
 export const LEFT = -9
 export const RIGHT = 9
-const BACK = -6
+export const BACK = -6
+const BAYS = 7
+const BAY_WIDTH = (RIGHT - LEFT - 0.5) / BAYS
+const bayCentre = (i: number) => (i + 0.5 - BAYS / 2) * BAY_WIDTH
+export const WINDOW = { centres: [0, 2, 4].map(bayCentre), y: 3.7, width: 1.15, height: 2.1, depth: 0.4, crossbar: 0.43 }
 const FRONT = 5.6
 const HEIGHT = 6.6
 /** Half the width of the door, which is centred on z = 0. */
@@ -52,18 +56,23 @@ function column(kit: HallKit, x: number, z: number, height: number, radius = 0.3
 }
 
 /** Pilasters, panels and a cornice along a wall that runs in x and faces +z. */
-function wallFace(kit: HallKit, length: number, bays: number) {
+function wallFace(kit: HallKit, length: number) {
   kit.box('dado', [length, 1.5, 0.07], { at: [0, 0.75, 0.03], bevel: 0 })
   kit.box('marble', [length, 0.13, 0.16], { at: [0, 1.55, 0.06], bevel: 0.02 })
   kit.box('marble', [length, 0.3, 0.42], { at: [0, HEIGHT - 0.42, 0.14] })
   kit.box('dado', [length, 0.34, 0.05], { at: [0, HEIGHT - 0.95, 0.02], bevel: 0 })
-  for (let i = 0; i <= bays; i++) {
-    const x = (i / bays - 0.5) * (length - 0.5)
+  for (let i = 0; i <= BAYS; i++) {
+    const x = bayCentre(i) - BAY_WIDTH / 2
     kit.box('marble', [0.42, HEIGHT - 0.6, 0.17], { at: [x, (HEIGHT - 0.6) / 2, 0.07] })
     kit.box('marble', [0.58, 0.22, 0.26], { at: [x, HEIGHT - 0.7, 0.1] })
-    if (i === bays) continue
-    const middle = x + (length - 0.5) / bays / 2
-    kit.box('recess', [1.15, 2.1, 0.05], { at: [middle, 3.7, 0.02], bevel: 0 })
+    if (i === BAYS) continue
+    const middle = bayCentre(i)
+    if (WINDOW.centres.includes(middle)) {
+      kit.box('marble', [0.07, WINDOW.height, 0.14], { at: [middle, WINDOW.y, 0] })
+      kit.box('marble', [WINDOW.width, 0.07, 0.14], { at: [middle, WINDOW.y + WINDOW.crossbar, 0] })
+    } else {
+      kit.box('recess', [WINDOW.width, WINDOW.height, 0.05], { at: [middle, WINDOW.y, 0.02], bevel: 0 })
+    }
     for (const side of [-1, 1]) kit.box('marble', [0.11, 2.2, 0.14], { at: [middle + side * 0.62, 3.7, 0.04], bevel: 0.015 })
     kit.box('marble', [1.55, 0.14, 0.24], { at: [middle, 4.86, 0.06], bevel: 0.02 })
     kit.box('marble', [1.45, 0.1, 0.2], { at: [middle, 2.6, 0.06], bevel: 0.02 })
@@ -86,9 +95,20 @@ export function hall() {
       })
     }
 
-    // Far wall
-    kit.box('plaster', [length + 0.8, HEIGHT, 0.4], { at: [0, HEIGHT / 2, BACK - 0.2] })
-    kit.within({ at: [0, 0, BACK] }, () => wallFace(kit, length, 7))
+    // Build the far wall around the openings so the reveals and the window bars cast real shadows.
+    const bottom = WINDOW.y - WINDOW.height / 2
+    const top = WINDOW.y + WINDOW.height / 2
+    const wall = (left: number, right: number, low: number, high: number) =>
+      kit.box('plaster', [right - left, high - low, WINDOW.depth], { at: [(left + right) / 2, (low + high) / 2, BACK - WINDOW.depth / 2], bevel: 0 })
+    wall(LEFT - 0.4, RIGHT + 0.4, 0, bottom)
+    wall(LEFT - 0.4, RIGHT + 0.4, top, HEIGHT)
+    let start = LEFT - 0.4
+    for (const x of WINDOW.centres) {
+      wall(start, x - WINDOW.width / 2, bottom, top)
+      start = x + WINDOW.width / 2
+    }
+    wall(start, RIGHT + 0.4, bottom, top)
+    kit.within({ at: [0, 0, BACK] }, () => wallFace(kit, length))
     // Behind the statue
     kit.box('plaster', [0.4, HEIGHT, depth], { at: [LEFT - 0.2, HEIGHT / 2, middle] })
     kit.within({ at: [LEFT, 0, middle], turn: [0, Math.PI / 2, 0] }, () => {

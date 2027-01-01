@@ -4,15 +4,15 @@ import { cachedModel } from '../../scene/model'
 import type { SurfaceLook } from '../../scene/Surface'
 
 export const finishes = {
-  shell: { finish: 'metal', tint: '#ffe6bc', tile: 1, gloss: 0.22 },
-  enamel: { finish: 'metal', tint: '#218b96', tile: 1, gloss: 0.32 },
-  rim: { finish: 'metal', tint: '#a88057', tile: 1, gloss: 0.38 },
-  rubber: { tint: '#202137', tile: 1, gloss: 0.04 },
-  keys: { tint: '#38405a', tile: 1, gloss: 0.22 },
-  amber: { tint: '#ffa82d', tile: 1, gloss: 0.2 },
+  shell: { material: 'enamel', tint: '#ffe6bc', tile: 1 },
+  enamel: { material: 'enamel', tint: '#218b96', tile: 1 },
+  rim: { material: 'bronze', tint: '#a88057', tile: 1 },
+  rubber: { material: 'rubber', tint: '#202137', tile: 1 },
+  keys: { material: 'enamel', tint: '#38405a', tile: 1 },
+  amber: { material: 'glass', tint: '#ffa82d', tile: 1 },
 } satisfies Record<string, SurfaceLook>
 
-export const orange = { ...finishes, enamel: { finish: 'metal' as const, tint: '#d95630', tile: 1, gloss: 0.29 } }
+export const orange = { ...finishes, enamel: { material: 'enamel' as const, tint: '#d95630', tile: 1 } }
 const axle: [number, number, number] = [0, 0, Math.PI / 2]
 
 export const rows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']

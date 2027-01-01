@@ -4,6 +4,7 @@ import { Spherical, Vector3, type Group } from 'three'
 import type { OrbitControls } from 'three-stdlib'
 import { approach, clamp01, ramp, usePlaying } from '../../scene/motion'
 import { Part } from '../../scene/Part'
+import { block, globe, ground, lighting } from '../../scene/lighting'
 import { SceneFrame } from '../../scene/SceneFrame'
 import { Built, Contact } from '../../scene/Surface'
 import type { SceneProps } from '../../scene/types'
@@ -31,6 +32,30 @@ function lunarTime(t: number) {
   if (t < 4) return 1 + (t - 3) * 2
   return Math.min(4, t - 1)
 }
+
+const florida = lighting({
+  center: [0, 5, 0], size: [58, 14, 44], resolution: [20, 7, 16], sky: '#a6d4ff',
+  sun: { from: [-0.86, 0.98, 0.42], color: '#ffeaca', strength: 3.66 },
+  reflectors: [ground(-1.36, '#90a65b'), block([-4, -1.36, -3], [4, -0.1, 3], '#aaa6a0'),
+    block([-2.6, 0, -0.8], [-1.6, 9.7, 0.14], '#c14127')],
+})
+const recovery = lighting({
+  center: [0, 5, 0], size: [66, 14, 66], sky: '#a6d4ff',
+  sun: florida.sun, reflectors: [ground(0, '#438eae')],
+})
+// No atmospheric skylight. The pale dust returns a little sun to the
+// underside of Eagle. In flight Earth and the Moon reflect sunlight back towards the ship.
+const lunarSurface = lighting({
+  center: [0, 4, 0], size: [54, 11, 54], sky: '#000000',
+  sun: { from: [-0.86, 0.52, 0.33], color: '#fffaf0', strength: 4.12 },
+  reflectors: [ground(0, '#838187')],
+})
+const orbit = lighting({
+  center: [0, 4, 0], size: [24, 20, 24], sky: '#99bfff', skyPower: 0.12,
+  sun: lunarSurface.sun,
+  // World positions after the flight diagram's 0.434 radian turn.
+  reflectors: [globe([-4.41, 3.52, 2.04], 2.56, '#6194cd'), globe([4.54, 4.88, -2.1], 1.31, '#96969c')],
+})
 
 export default function Scene(props: SceneProps) {
   const [playing, setPlaying] = usePlaying()
@@ -92,8 +117,11 @@ export default function Scene(props: SceneProps) {
     <SceneFrame
       {...props}
       camera={{ position: cameraStart, target: [0, 4.2, 0], minDistance: 1.2, maxDistance: 32, lowest: 0.025, fov: 35 }}
-      sun={{ from: [-1, 0.66, 0.38], color: '#fff2df', strength: daylight ? 3.06 : 3.65 }}
-      haze={daylight ? { color: '#c4e3fa', near: 25, far: 68 } : { color: '#4e5064', near: 25, far: 94 }}
+      lighting={splash ? recovery : daylight ? florida : lunar ? lunarSurface : orbit}
+      fill={daylight
+        ? <hemisphereLight args={['#bedbff', '#b4d7e5', 0.88]} />
+        : <hemisphereLight args={['#77819f', '#d2c9bc', lunar ? 0.38 : 0.42]} />}
+      haze={daylight ? { color: '#d4ecff', zenith: '#65aff1', near: 25, far: 68 } : { color: '#4e5064', near: 25, far: 94 }}
       shadowSize={12}
       shadowCenter={[0, 3, 0]}
       step={step}

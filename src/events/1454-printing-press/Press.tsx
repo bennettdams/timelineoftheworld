@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { Color, DoubleSide, Euler, Float32BufferAttribute, Matrix4, MeshPhongMaterial, Object3D, PlaneGeometry, Quaternion, Sphere, Vector3, type Group, type InstancedMesh, type Mesh, type Texture } from 'three'
+import { Color, DoubleSide, Euler, Float32BufferAttribute, Matrix4, MeshStandardMaterial, Object3D, PlaneGeometry, Quaternion, Sphere, Vector3, type Group, type InstancedMesh, type Mesh, type Texture } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { cachedModel } from '../../scene/model'
 import { ramp } from '../../scene/motion'
@@ -71,7 +71,7 @@ function Letters({ position, page }: { position: RefObject<number>; page: Page }
     shape: piece.char ? raised(piece, page, BODY) : null,
     home: compartment(piece),
   })), [page])
-  const face = useMemo(() => new MeshPhongMaterial({ map: page.texture, alphaTest: 0.5, side: DoubleSide, specular: '#b9b4c4', shininess: 36 }), [page])
+  const face = useMemo(() => new MeshStandardMaterial({ map: page.texture, alphaTest: 0.5, side: DoubleSide, roughness: 0.42, metalness: 0.58 }), [page])
   useEffect(() => () => {
     letters.forEach(({ shape }) => shape?.dispose())
     face.dispose()
@@ -111,13 +111,14 @@ function Letters({ position, page }: { position: RefObject<number>; page: Page }
     bodies.current!.instanceMatrix.needsUpdate = true
     const ink = inkAt(p)
     face.color.lerpColors(BRIGHT, BLACK, ink)
-    face.specular.setScalar(mix(0.42, 0.014, ink))
+    face.metalness = 0.58 * (1 - ink)
+    face.roughness = mix(0.42, 0.54, ink)
   })
 
   return (
     <>
       <instancedMesh key={letters.length} ref={bodies} args={[block(), undefined, letters.length]} frustumCulled={false} castShadow receiveShadow>
-        <Paint color="#ffffff" gloss={0.4} />
+        <Paint color="#ffffff" material="iron" />
       </instancedMesh>
       {letters.map(({ shape }, i) => shape && (
         <mesh key={i} ref={(mesh) => { faces.current[i] = mesh }} geometry={shape} material={face} matrixAutoUpdate={false} raycast={() => null} />

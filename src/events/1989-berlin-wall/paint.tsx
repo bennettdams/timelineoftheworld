@@ -90,7 +90,7 @@ export function Mural({ x, slogan }: { x: number; slogan?: boolean }) {
   return (
     <mesh position={[x, 1.65, 0.163]} receiveShadow>
       <planeGeometry args={[7.2, 3.3]} />
-      <meshPhongMaterial map={slogan ? graffiti() : peace()} alphaTest={0.45} emissive="#ffc76d" emissiveIntensity={highlight * 0.36} />
+      <meshStandardMaterial map={slogan ? graffiti() : peace()} alphaTest={0.45} emissive="#ffc76d" emissiveIntensity={highlight * 0.36} />
     </mesh>
   )
 }

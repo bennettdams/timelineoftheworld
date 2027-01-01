@@ -6,36 +6,38 @@ import type { SurfaceLook } from '../../scene/Surface'
 import { LENGTH } from './geometry'
 
 export const looks = {
-  sand: { finish: 'clay', tint: '#efbd76', tile: 1 },
-  clay: { finish: 'clay', tint: '#cf8a52', tile: 1 },
-  rock: { finish: 'plaster', tint: '#a95f42', tile: 1 },
-  deep: { finish: 'plaster', tint: '#7d4139', tile: 1 },
+  sand: { material: 'sand', tint: '#efbd76', tile: 1 },
+  clay: { material: 'clay', tint: '#cf8a52', tile: 1 },
+  rock: { material: 'plaster', tint: '#a95f42', tile: 1 },
+  deep: { material: 'plaster', tint: '#7d4139', tile: 1 },
   green: { tint: '#8aa845', tile: 1 },
-  river: { tint: '#3fa3bf', tile: 1, gloss: 0.5 },
-  sea: { tint: '#1f86c4', tile: 1 },
-  marble: { finish: 'plaster', tint: '#fff3de', tile: 1 },
-  shaft: { tint: '#e2b98a', tile: 1, side: DoubleSide },
+  river: { material: 'water', tint: '#3fa3bf', tile: 1 },
+  sea: { material: 'water', tint: '#1f86c4', tile: 1 },
+  marble: { material: 'marble', tint: '#fff3de', tile: 1 },
+  shaft: { material: 'clay', tint: '#e2b98a', tile: 1, side: DoubleSide },
   roof: { tint: '#cb5a37', tile: 1 },
-  mud: { finish: 'clay', tint: '#d69a63', tile: 1 },
+  mud: { material: 'clay', tint: '#d69a63', tile: 1 },
   dark: { tint: '#4b2f35', tile: 1 },
-  bark: { tint: '#8c5c38', tile: 1 },
+  bark: { material: 'oak', tint: '#8c5c38', tile: 1 },
   palm: { tint: '#5d8f3c', tile: 1 },
   fire: { tint: '#ffb63d', tile: 1 },
   path: { tint: '#fff5d6', tile: 1 },
-  paving: { tint: '#dcc8a6', tile: 1 },
+  paving: { material: 'limestone', tint: '#dcc8a6', tile: 1 },
 } satisfies Record<string, SurfaceLook>
 
 type Builder = Kit<keyof typeof looks>
 type Name = keyof typeof looks
 
-export const ROD_HEIGHT = 2.2
+export const ROD_HEIGHT = 2.1
 /** Rods stand this far behind the cut edge. */
-export const ROD_Z = -1.55
+export const ROD_Z = -1.75
 const SOUTH = 1.9
 const COAST = -LENGTH - 1.55
 const NORTH = -LENGTH - 3.1
 const DEPTH = 5.2
 const WELL = 0.36
+/** Beside the rod, so that the morning shadow does not fall into it. */
+export const WELL_X = 0.8
 export const WELL_DEPTH = 1.12
 
 const riverZ = (x: number) => -3.25 + Math.sin(x * 0.95 + 0.4) * 0.3 + Math.sin(x * 2.1) * 0.08
@@ -102,8 +104,8 @@ export const land = cachedModel(() => {
       const y = [bottom, top]
       const cut = name !== 'deep'
       if (cut) {
-        bar(kit, name, [COAST, -WELL], y, [-0.72, 0])
-        bar(kit, name, [WELL, SOUTH], y, [-0.72, 0])
+        bar(kit, name, [COAST, WELL_X - WELL], y, [-0.72, 0])
+        bar(kit, name, [WELL_X + WELL, SOUTH], y, [-0.72, 0])
         bar(kit, name, [COAST, SOUTH], y, [-DEPTH, -0.72])
       } else bar(kit, name, [NORTH, SOUTH], y, [-DEPTH, 0])
     }
@@ -135,6 +137,8 @@ export const land = cachedModel(() => {
     for (let i = 0; i < 26; i++) {
       kit.ball('clay', 0.03 + random() * 0.05, { at: [-LENGTH + 1.4 + random() * (LENGTH - 0.4), 0.02, -0.25 - random() * 1.8], scale: [1.3, 0.8, 1], segments: 6 })
     }
+    // Pale paving keeps the ground clear where the shadow falls.
+    bar(kit, 'paving', [-0.4, 0.34], [0, 0.03], [ROD_Z - 0.68, -0.03])
     // Granite boulders and mudbrick houses at Syene.
     for (let i = 0; i < 8; i++) {
       kit.ball('rock', 0.1 + random() * 0.13, { at: [0.95 + random() * 0.75, 0.04, -4.25 - random() * 0.7], scale: [1.2, 0.8, 1], segments: 8 })
@@ -142,10 +146,10 @@ export const land = cachedModel(() => {
     house(kit, 1.25, -1.45, [0.66, 0.5, 0.56], 'mud', -0.12)
     house(kit, 0.98, -2.12, [0.5, 0.68, 0.48], 'mud', 0.1)
     house(kit, 1.55, -2.2, [0.46, 0.42, 0.5], 'mud', -0.2)
-    house(kit, 1.42, -0.62, [0.48, 0.36, 0.42], 'mud', 0.14)
+    house(kit, 1.58, -0.7, [0.48, 0.36, 0.42], 'mud', 0.14)
   })
 
-  const well = build(looks, (kit) => {
+  const well = build(looks, (kit) => kit.within({ at: [WELL_X, 0, 0] }, () => {
     const height = WELL_DEPTH + 0.06
     // Half a shaft, open towards the viewer.
     kit.drum('shaft', WELL, WELL, height, { at: [0, -height / 2, 0], open: true, arc: [Math.PI / 2, Math.PI], segments: 20, shade: 0.8 })
@@ -154,7 +158,7 @@ export const land = cachedModel(() => {
     }
     kit.drum('river', WELL - 0.01, WELL - 0.01, 0.1, { at: [0, -WELL_DEPTH, 0], segments: 24, bevel: 0 })
     kit.ring('marble', WELL + 0.03, 0.065, { at: [0, 0.03, 0], turn: [-Math.PI / 2, 0, 0], arc: Math.PI, segments: 22, shade: 1.05 })
-  })
+  }))
 
   const alexandria = build(looks, (kit) => {
     // The library, imagined as a columned hall. No picture of the real building survives.
@@ -169,8 +173,8 @@ export const land = cachedModel(() => {
       kit.box('marble', [1.56, 0.13, 1.06], { at: [0, 1.03, 0] })
       for (const side of [-1, 1]) kit.box('roof', [1.68, 0.07, 0.66], { at: [0, 1.25, side * 0.28], turn: [side * 0.48, 0, 0] })
     })
-    // A pale square keeps the ground clear where the shadow falls.
-    bar(kit, 'paving', [-LENGTH - 1.32, -LENGTH + 0.6], [0, 0.03], [ROD_Z - 0.62, ROD_Z + 0.62])
+    // The same paving, wide enough for the shadow at noon.
+    bar(kit, 'paving', [-LENGTH - 1.32, -LENGTH + 0.6], [0, 0.03], [ROD_Z - 0.68, -0.03])
     const homes: [number, number, number, number, number][] = [
       [-0.98, -2.72, 0.4, 0.36, 0.38], [-0.4, -2.86, 0.46, 0.48, 0.4], [0.24, -2.8, 0.36, 0.34, 0.42],
       [-0.72, -3.42, 0.42, 0.42, 0.36], [1.32, -0.5, 0.4, 0.38, 0.34], [1.92, -0.46, 0.36, 0.3, 0.32],
@@ -201,7 +205,7 @@ export const land = cachedModel(() => {
   return { ground, well, alexandria, distance }
 })
 
-export const rodLooks = { bronze: { tint: '#7a3f2a', tile: 1, gloss: 0.4 }, gold: { tint: '#ffbe45', tile: 1, gloss: 0.45 }, plinth: { tint: '#fff0d2', tile: 1 } } satisfies Record<string, SurfaceLook>
+export const rodLooks = { bronze: { material: 'bronze', tint: '#7a3f2a', tile: 1 }, gold: { material: 'bronze', tint: '#ffbe45', tile: 1 }, plinth: { material: 'marble', tint: '#fff0d2', tile: 1 } } satisfies Record<string, SurfaceLook>
 
 export const rod = cachedModel(() => build(rodLooks, (kit) => {
   kit.drum('plinth', 0.2, 0.23, 0.06, { at: [0, 0.03, 0], segments: 24 })

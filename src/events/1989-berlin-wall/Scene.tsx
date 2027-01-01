@@ -1,10 +1,12 @@
+import { Glow } from '../../scene/Glow'
 import { useFrame } from '@react-three/fiber'
 import { useRef, useState, type RefObject } from 'react'
-import { AdditiveBlending, type Group } from 'three'
-import { finish } from '../../scene/finishes'
+import type { Group } from 'three'
+import { Searchlight } from './Searchlight'
 import { ramp, usePlaying } from '../../scene/motion'
 import { placed, Trees } from '../../scene/nature'
 import { Part } from '../../scene/Part'
+import { block, ground, lighting } from '../../scene/lighting'
 import { SceneFrame } from '../../scene/SceneFrame'
 import { Built, BuiltMany, Contact } from '../../scene/Surface'
 import type { SceneProps } from '../../scene/types'
@@ -16,6 +18,20 @@ const seconds = [10, 11, 10, 11, 9]
 const COMPARE = 4
 const avenue = [-1, 1].flatMap(side => [-31, -27, 27, 31].map(z => placed(1 + side * 6, 0, z, z, 1.18)))
 const park = [placed(-7, 0, -4.4, 1, 1.21), placed(7.5, 0, -5, 4, 1.05)]
+
+function streetLight(divided: boolean) {
+  const walls = [-12, 4].flatMap(x => [
+    block([x, 0, -0.12], [x + 10, 3.6, 0.12], looks.concrete.tint),
+    block([x, 0, -8.12], [x + 10, 2.4, -7.88], looks.concrete.tint),
+  ])
+  return lighting({
+    center: [0, 4, 0], size: [26, 11, 23], capture: [1, 2, 2],
+    sky: '#92aefd', skyPower: 0.36,
+    sun: { from: [-0.65, 1, 0.8], color: '#b8ccff', strength: 2.12 },
+    reflectors: [ground(0, looks.road.tint), ...(divided ? walls : [])],
+  })
+}
+const checkpointLight = streetLight(true), openStreet = streetLight(false)
 
 export default function Scene(props: SceneProps) {
   const [playing, setPlaying] = usePlaying()
@@ -48,7 +64,8 @@ export default function Scene(props: SceneProps) {
     <SceneFrame
       {...props}
       camera={{ position: [-6.4, 5.75, 18.7], target: [0, 2.88, 0], minDistance: 7, maxDistance: 21, lowest: 0.06, fov: 34 }}
-      sun={{ from: [-0.8, 1.3, 0.75], color: '#ffdcaf', strength: 2.45 }}
+      lighting={withWall ? checkpointLight : openStreet}
+      fill={<hemisphereLight args={['#99b1ff', '#cf9fbc', 0.94]} />}
       haze={{ color: '#444475', zenith: '#161d48', near: 21, far: 65 }}
       shadowSize={14}
       step={step}
@@ -79,6 +96,7 @@ export default function Scene(props: SceneProps) {
             <Part id="broadcast" position={[3.43, 0, 4.12]} rotation-y={-0.58} scale={0.9} labelAt={[0, 3.64, 0]} hotspot={[1.62, 2.88, 0.86]}>
               <Built parts={television()} looks={looks} />
               <Screen />
+              <pointLight position={[-0.32, 2.12, 1.12]} color="#a6eaff" intensity={4.5} distance={4.5} />
               <Contact at={[0, 0.026, 0]} size={[5.2, 2.8]} />
             </Part>
           )}
@@ -137,6 +155,7 @@ function Border({ time, showBarrier }: { time: RefObject<number>; showBarrier: b
       </Part>
       <Part id="tower" position={[-6.3, 0, -4.7]} labelAt={[0, 6, 1.57]}>
         <Built parts={tower()} looks={looks} />
+        <Searchlight />
       </Part>
       <Part id="barrier" labelAt={[1, 2.65, 0.7]} hotspot={showBarrier && [3.77, 1.28, 0.8]}>
         <Built parts={checkpoint()} looks={looks} />
@@ -164,12 +183,10 @@ function City() {
       {[-10, 8.32, 16].map(x => (
         <group key={x} position={[x, 0, -1.5]} rotation-y={x > 0 ? Math.PI : 0}>
           <Built parts={lamp()} looks={looks} />
-          <sprite position={[1.35, 5.36, 0]} scale={[3.6, 3.1, 1]}>
-            <spriteMaterial map={finish('contact')} color="#ffac46" blending={AdditiveBlending} opacity={0.67} depthWrite={false} />
-          </sprite>
+          <Glow at={[1.35, 5.34, 0]} size={3.15} color="#ffac46" opacity={0.79} />
+          <pointLight position={[1.35, 5.23, 0]} color="#ffb356" intensity={36} distance={9} />
         </group>
       ))}
-      <pointLight position={[6.1, 5.07, -1.6]} color="#ffbb74" intensity={13} distance={10} />
     </>
   )
 }

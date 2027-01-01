@@ -47,9 +47,9 @@ export function Caesar({ position }: { position: RefObject<number> }) {
 
     const low = Math.max(now.sit, now.kneel * (1 - now.fall))
     // Pivot at the waist, leaving the hips planted on the seat.
-    const lean = (now.lean - 0.2 * now.kneel) * (1 - now.fall)
+    const lean = (now.lean - 0.2 * now.kneel - 0.096 * now.refusal) * (1 - now.fall)
     upper.current!.position.set(0, 0.85 * (1 - Math.cos(lean)) - WAIST_DROP * low, -0.85 * Math.sin(lean))
-    upper.current!.rotation.set(lean, -0.105 * now.sit, 0.045 * now.refusal)
+    upper.current!.rotation.set(lean, -0.105 * now.sit - 0.172 * now.refusal, 0.087 * now.refusal)
     const seated = now.sit > 0.6
     skirt.current!.visible = !seated
     skirt.current!.scale.set(1 + 0.18 * now.kneel * (1 - now.fall), 1 - 0.46 * low, 1 + 0.25 * now.kneel * (1 - now.fall))
@@ -66,7 +66,7 @@ export function Caesar({ position }: { position: RefObject<number> }) {
       arms.current[j * 3 + 1].matrix.copy(forearm)
       arms.current[j * 3 + 2].matrix.copy(palm)
     }
-    head.current!.rotation.set(-0.15 * now.refusal + 0.02 * Math.sin(t * 2), -0.17 * now.sit, 0)
+    head.current!.rotation.set(-0.15 * now.refusal + 0.02 * Math.sin(t * 2), -0.17 * now.sit + 0.216 * now.refusal, -0.061 * now.refusal)
     head.current!.visible = now.hood < 0.82
     for (let j = 0; j < 2; j++) {
       const foot = shoes.current[j]

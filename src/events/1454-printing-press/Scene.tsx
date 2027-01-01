@@ -1,10 +1,12 @@
 import '@fontsource/pirata-one/latin-400.css'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { Vector3 } from 'three'
+import { Vector3, type DirectionalLight } from 'three'
 import { cachedModel } from '../../scene/model'
 import { usePlaying } from '../../scene/motion'
 import { Part } from '../../scene/Part'
+import { WindowLight } from '../../scene/WindowLight'
+import { block, lighting, windowWall } from '../../scene/lighting'
 import { SceneFrame } from '../../scene/SceneFrame'
 import { Built, Contact } from '../../scene/Surface'
 import type { SceneProps } from '../../scene/types'
@@ -14,16 +16,30 @@ import * as models from './models'
 import { LOOKS } from './models'
 import { COMPOSITOR, compositorAt, GUTENBERG, gutenbergAt, INKER, inkerAt, PULLER, pullerAt, wardrobe } from './people'
 import { Press, Sheets } from './Press'
-import { CASE, copiesAt, END, OPENING, PILE, STEP_SECONDS, viewAt } from './story'
+import { CASE, copiesAt, END, OPENING, PILE, ROOM, secondsAt, STEP_SECONDS, viewAt } from './story'
 import { FONT, letterFor, MOST_LETTERS, OPENING_WORDS, setPage } from './type'
 
 const CAMERA = { position: OPENING.from, target: OPENING.to, minDistance: 3, maxDistance: 32, lowest: 0.05, fov: 32 }
+
+const workshop = lighting({
+  center: [0, 2.75, 1], size: [17, 6.5, 11], capture: [0, 1.6, 1.8],
+  sky: '#c0d8ff', skyPower: 0.65,
+  sun: { from: [-0.53, 0.46, -1], color: '#ffe2ac', strength: 4.25 },
+  reflectors: [
+    block([ROOM.left, -0.3, ROOM.back], [ROOM.right, 0, ROOM.front], LOOKS.planks.tint),
+    ...windowWall(ROOM.left, ROOM.right, ROOM.back, ROOM.height, models.WINDOWS, LOOKS.plaster.tint),
+    block([ROOM.left - 0.3, 0, ROOM.back], [ROOM.left, ROOM.height, ROOM.front], LOOKS.plaster.tint),
+    block([ROOM.right, 0, ROOM.back], [ROOM.right + 0.3, ROOM.height, ROOM.front], LOOKS.plaster.tint),
+    ...[-1.16, 1.16].map(x => block([x - 0.19, 0, -0.28], [x + 0.19, 3.55, 0.28], LOOKS.walnut.tint)),
+  ],
+})
 
 export default function Scene(props: SceneProps) {
   const [playing, setPlaying] = usePlaying()
   const [step, setStep] = useState(0)
   const [ended, setEnded] = useState(false)
   const [words, setWords] = useState(OPENING_WORDS)
+  const sun = useRef<DirectionalLight>(null)
   const position = useRef(0)
   /** The camera follows the story until the visitor takes over, and again after choosing a step. */
   const guided = useRef(true)
@@ -39,7 +55,13 @@ export default function Scene(props: SceneProps) {
     <SceneFrame
       {...props}
       camera={CAMERA}
-      sun={{ from: [-0.66, 1, 0.6], color: '#ffebcf', strength: 3.08 }}
+      lighting={workshop}
+      sunRef={sun}
+      fill={<>
+        <hemisphereLight args={['#d5e0ff', '#ffdbb9', 1.47]} />
+        <pointLight position={[ROOM.left + 0.38, 2.2, 0.9]} intensity={8} distance={6} color="#c0ddff" />
+        <WindowLight openings={models.WINDOWS} back={ROOM.back} sun={sun} strength={workshop.sun.strength} position={position} secondsAt={secondsAt} />
+      </>}
       haze={{ color: '#c2daee', near: 16, far: 51 }}
       shadowSize={9.5}
       shadowCenter={[0, 1, 0.5]}
@@ -157,7 +179,7 @@ function Workshop({ position, words }: { position: RefObject<number>; words: str
 
   return (
     <>
-      <Built parts={built.town} looks={LOOKS} castShadow={false} />
+      <Built parts={built.town} looks={LOOKS} castShadow={false} receiveShadow={false} />
       <Built parts={built.room} looks={LOOKS} />
       <Built parts={built.furniture} looks={LOOKS} />
       <Contact at={[0, 0.02, 1.2]} size={[4.2, 6.4]} />

@@ -1,3 +1,4 @@
+import { Glow } from '../../scene/Glow'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { Color, CircleGeometry, PlaneGeometry, PerspectiveCamera, type Group, type Mesh, type PointLight } from 'three'
@@ -6,6 +7,7 @@ import { approach, ramp, seeded, usePlaying } from '../../scene/motion'
 import { placed, Trees } from '../../scene/nature'
 import { Part } from '../../scene/Part'
 import { Puffs } from '../../scene/Puffs'
+import { block, ground, lighting } from '../../scene/lighting'
 import { SceneFrame } from '../../scene/SceneFrame'
 import { Built, Contact, Surface } from '../../scene/Surface'
 import { bumps, landscape } from '../../scene/terrain'
@@ -40,6 +42,17 @@ const toPhase = (position: number) => {
   return start + (position - step) * ((STEP_STARTS[step + 1] ?? 1) - start)
 }
 
+// The hearth moves with its assembly. Only the fixed pier and yard return daylight.
+const yard = lighting({
+  center: [0, 4.5, 0], size: [22, 11, 16], capture: [-2.4, 3.4, 0.72],
+  sky: '#a7ccff', sun: { from: [-1, 0.88, 0.32], color: '#ffe5bb', strength: 3.9 },
+  reflectors: [
+    ground(-0.3, '#bbb66a'),
+    block([-5.6, -0.27, -2.1], [1.8, 0.03, 2.5], LOOKS.paving.tint),
+    block([-0.59, 0, -1], [0.59, PIVOT_Y - 0.4, 1], LOOKS.brick.tint),
+  ],
+})
+
 export default function Scene(props: SceneProps) {
   const [playing, setPlaying] = usePlaying()
   const [apart, setApart] = useState(0)
@@ -54,8 +67,9 @@ export default function Scene(props: SceneProps) {
     <SceneFrame
       {...props}
       camera={{ position: [3.1, 4.65, 17.45], target: [-0.6, 3.95, 0], minDistance: 4, maxDistance: 26, lowest: 0.02, fov: FOV }}
-      sun={{ from: [-0.66, 0.96, 0.6], color: '#ffead2', strength: 2.95 }}
-      haze={{ color: '#d8e9ff', near: 21, far: 65 }}
+      lighting={yard}
+      fill={<hemisphereLight args={['#b9d8ff', '#ffd8a9', 0.84]} />}
+      haze={{ color: '#ffe7ca', zenith: '#86bbec', near: 22, far: 59 }}
       shadowSize={22}
       shadowCenter={[0, 3, 0]}
       step={step}
@@ -233,7 +247,7 @@ function Engine({ apart, playing, speed, step, phase, position, stopAt, onStep, 
     spout.current!.scale.set(1, 1, flow)
 
     const flicker = playing ? Math.sin(clock.elapsedTime * 13) * 0.5 + Math.sin(clock.elapsedTime * 29) * 0.3 : 0
-    fire.current!.intensity = 3 + flicker
+    fire.current!.intensity = 5.6 + 1.6 * flicker
   })
 
   return (
@@ -251,6 +265,7 @@ function Engine({ apart, playing, speed, step, phase, position, stopAt, onStep, 
           <Built parts={built.boiler} looks={LOOKS} />
           <Embers parts={built.embers} playing={playing} />
           <Fire playing={playing} />
+          <Glow at={[0, 0.49, 1.4]} size={2.55} color="#ff802d" opacity={0.75} />
           <pointLight ref={fire} position={[0, 0.42, 1.45]} color="#ff681b" distance={4.5} decay={1.8} />
         </Part>
       </Exploded>

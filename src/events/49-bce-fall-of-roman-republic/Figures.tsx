@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { Color, Matrix4, Object3D, Sphere, Vector3, type Group, type InstancedMesh } from 'three'
-import { finish } from '../../scene/finishes'
+import { falloff } from '../../scene/finishes'
 import { Surface } from '../../scene/Surface'
 import { clamp01 } from '../../scene/motion'
 import { DAGGER_LOOKS, HEAD, heads, PROFILES, senator, SHOULDER, WAIST_DROP, WHITE } from './figure'
@@ -14,12 +14,14 @@ const ARMS = ['sleeve', 'elbow', 'forearm', 'hand'] as const
 const PIECES = [...BODY, 'skirt', 'hem', 'lap', 'lapHem', ...ARMS, 'foot', 'steel', 'grip'] as const
 type Piece = (typeof PIECES)[number]
 
+const fabric = { ...WHITE, material: 'linen' } as const
 const STRIPE = '#a33132'
 const copies = (piece: Piece) => piece === 'foot' || ARMS.some(name => name === piece) ? 2 : 1
 
 function lookOf(piece: Piece) {
   if (piece === 'steel' || piece === 'grip') return DAGGER_LOOKS[piece]
-  return WHITE
+  if (piece === 'foot') return { ...WHITE, material: 'leather' } as const
+  return piece === 'skin' || piece === 'elbow' || piece === 'forearm' || piece === 'hand' ? WHITE : fabric
 }
 
 const helper = new Object3D()
@@ -128,7 +130,9 @@ export function Figures({ people, position }: { people: Person[]; position: RefO
         + (1 - sit) * (1 - moving) * (person.bow ? 0.03 : 0.074 + 0.18 * tilt)
       const twist = 0.49 * glance + 0.13 * Math.sin(i * 1.73) + 0.08 * Math.sin(phase) * pace
       const cant = (0.08 + 0.13 * sit) * Math.cos(i * 2.35) * (1 - moving)
-      place(upper, base, [0, 0.85 - WAIST_DROP * sit, 0], [lean, twist, cant])
+      // Shift the hip onto the planted foot. The cloth trails the turning torso.
+      const transfer = (1 - sit) * (0.052 * Math.cos(phase) * pace + 0.04 * tilt * (1 - pace))
+      place(upper, base, [transfer, 0.85 - WAIST_DROP * sit, 0], [lean, twist, cant + transfer * 0.9])
       place(local, upper, [0, -0.85, 0])
       upper.copy(local)
       for (const piece of BODY) set(piece, i, upper)
@@ -145,7 +149,7 @@ export function Figures({ people, position }: { people: Person[]; position: RefO
       faces.current[i % profiles.length].setMatrixAt(index, local)
       caps.current[i % profiles.length].setMatrixAt(index, local)
       const standing = sit < 0.6
-      place(local, base, [0, 0, 0], [0.04 * pace, 0, 0], standing ? [1, 1 - 0.46 * sit, 1] : [0, 0, 0])
+      place(local, base, [0, 0, 0], [0.04 * pace, -0.165 * Math.sin(phase) * pace, -transfer], standing ? [1, 1 - 0.46 * sit, 1] : [0, 0, 0])
       set('skirt', i, local)
       set('hem', i, local)
       place(local, base, [0, 0, 0], [0, 0, 0], standing ? [0, 0, 0] : [1, 1, 1])
@@ -178,6 +182,14 @@ export function Figures({ people, position }: { people: Person[]; position: RefO
           continue
         }
         const pose = gesture(side, i, raise, sit, clamp01(bow / 0.77), beat)
+        if (!person.armed && !person.bow && side < 0) {
+          const rest = (1 - sit) * (1 - pace)
+          pose.flare += rest * (0.096 + 0.132 * tilt)
+          pose.reach += rest * (0.35 + 0.32 * Math.sin(i * 1.68 + beat * 0.42))
+          pose.across += rest * (0.35 + 0.39 * Math.sin(i * 3.42))
+          pose.wrist += rest * (0.28 + 0.46 * tilt)
+          pose.roll += rest * 0.72 * beat
+        }
         const { sleeve, forearm, palm } = poseArm(side, pose)
         const arm = i * 2 + j
         limb.multiplyMatrices(upper, sleeve)
@@ -218,12 +230,12 @@ export function Figures({ people, position }: { people: Person[]; position: RefO
   return <>
     <instancedMesh ref={contact} args={[undefined, undefined, people.length]} raycast={() => null}>
       <planeGeometry args={[1.18, 0.93]} />
-      <meshBasicMaterial transparent opacity={0.63} color="#43253c" map={finish('contact')} depthWrite={false} />
+      <meshBasicMaterial transparent opacity={0.63} color="#43253c" map={falloff()} depthWrite={false} />
     </instancedMesh>
     {petitioner && (
       <group ref={shawl} matrixAutoUpdate={false}>
-        <mesh geometry={shapes.shawl} castShadow receiveShadow><Surface look={{ ...WHITE, tint: petitioner.toga }} /></mesh>
-        <mesh geometry={shapes.band} receiveShadow><Surface look={{ ...WHITE, tint: STRIPE }} /></mesh>
+        <mesh geometry={shapes.shawl} castShadow receiveShadow><Surface look={{ ...fabric, tint: petitioner.toga }} /></mesh>
+        <mesh geometry={shapes.band} receiveShadow><Surface look={{ ...fabric, tint: STRIPE }} /></mesh>
       </group>
     )}
     {headMeshes}

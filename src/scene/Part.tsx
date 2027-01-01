@@ -1,3 +1,4 @@
+import type { MaterialKind } from './Materials'
 import { Html } from '@react-three/drei'
 import { useFrame, type ThreeElements, type ThreeEvent } from '@react-three/fiber'
 import { createContext, use, useLayoutEffect, useMemo, useRef } from 'react'
@@ -87,9 +88,9 @@ export function isShown(object: Object3D | null): boolean {
   return !object || (object.visible && isShown(object.parent))
 }
 
-type PaintProps = { color: string; gloss?: number; side?: Side }
+type PaintProps = { color: string; material?: MaterialKind; side?: Side }
 
-export function Paint({ color, gloss, side }: PaintProps) {
-  const look = useMemo(() => ({ tile: 1, tint: color, gloss, side }), [color, gloss, side])
+export function Paint({ color, material, side }: PaintProps) {
+  const look = useMemo(() => ({ tile: 1, tint: color, material, side }), [color, material, side])
   return <Surface look={look} plain />
 }

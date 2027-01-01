@@ -212,7 +212,7 @@ function Line({ id, cut, onToggle }: { id: LinkId; cut: boolean; onToggle: () =>
     <group>
       {(cut ? [first, second] : [whole]).map((geometry) => (
         <mesh key={geometry.uuid} geometry={geometry} castShadow raycast={() => null}>
-          <Paint color={cut ? '#ce452c' : '#ffae32'} gloss={0.23} />
+          <Paint color={cut ? '#ce452c' : '#ffae32'} material="rubber" />
         </mesh>
       ))}
       {/* A wider invisible tube, so the thin line is easy to hit */}

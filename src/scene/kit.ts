@@ -144,11 +144,17 @@ export class Kit<Name extends string> {
 
   private add(name: Name, geometry: BufferGeometry, place: Place) {
     const flat = geometry.index ? geometry.toNonIndexed() : geometry
+    const occlusion = flat.getAttribute('occlusion')
     for (const key of Object.keys(flat.attributes)) if (!['position', 'normal', 'uv'].includes(key)) flat.deleteAttribute(key)
     flat.clearGroups()
     flat.applyMatrix4(this.frame.clone().multiply(matrixOf(place)))
     const shade = place.shade ?? 0.88 + this.random() * 0.2
-    flat.setAttribute('color', new BufferAttribute(new Float32Array(flat.getAttribute('position').count * 3).fill(shade), 3))
+    const colors = new BufferAttribute(new Float32Array(flat.getAttribute('position').count * 3).fill(shade), 3)
+    if (occlusion) for (let i = 0; i < colors.count; i++) {
+      const value = shade * occlusion.getX(i)
+      colors.setXYZ(i, value, value, value)
+    }
+    flat.setAttribute('color', colors)
     const pieces = this.pieces.get(name)
     if (pieces) pieces.push(flat)
     else this.pieces.set(name, [flat])

@@ -1,9 +1,10 @@
-import { carve, carvedHead } from '../../scene/character'
+import { hand as makeHand, lowerArm, sculpt, sculptParts } from '../../scene/sculpt'
+import { carve, carvedHead, drape } from '../../scene/character'
 import { build, type Kit, type Vec } from '../../scene/kit'
 import { cachedModel } from '../../scene/model'
 import type { SurfaceLook } from '../../scene/Surface'
 
-export const WHITE = { tile: 1, tint: '#ffffff' }
+export const WHITE = { tile: 0.2, tint: '#ffffff' }
 export const WAIST_DROP = 0.41
 export const SHOULDER: Vec = [-0.245, 1.2, 0]
 export const HEAD: Vec = [0, 1.565, 0.045]
@@ -14,21 +15,21 @@ export const WRIST = 0.268
  * the opposite shoulder. The border is cut from the same surface. */
 function wrap(kit: Kit<string>, cloth: string, trim: string) {
   const edge = (t: number, extra: number): Vec[] =>
-    Array.from({ length: 28 }, (_, i) => {
-      const a = i * Math.PI / 14
+    Array.from({ length: 36 }, (_, i) => {
+      const a = i * Math.PI / 18
       const x = Math.sin(a), z = Math.cos(a)
       const left = Math.max(0, x)
       const drop = 0.75 + 0.058 * x - 0.145 * z - 0.09 * z * z
       const top = 1.178 + 0.18 * x - 0.027 * z
-      const y = drop + (top - drop) * t
-      const tuck = Math.sin(4 * a + t * 1.8) * (1 - t) * 0.024
+      const y = drop + (top - drop) * t - 0.063 * z * z * Math.sin(t * Math.PI) + 0.044 * x * Math.sin(2 * t * Math.PI)
+      const tuck = Math.sin(4 * a + t * 1.8) * (1 - t) * 0.037
       const r = 0.308 - 0.039 * t + 0.068 * left * (1 - t) + extra + tuck
       return [r * x, y, (r * 0.85 + left * 0.024) * z + (1 - t) * 0.037]
     })
   const folds = carve([
     edge(0, -0.052), edge(0.018, 0.031), edge(0.24, 0.02),
-    edge(0.46, 0.004), edge(0.505, -0.008), edge(0.54, 0.024),
-    edge(0.735, 0.007), edge(0.768, 0.023), edge(0.93, 0.01),
+    edge(0.39, 0.007), edge(0.475, -0.014), edge(0.5, 0.019), edge(0.55, 0.035),
+    edge(0.7, 0.003), edge(0.732, -0.014), edge(0.754, 0.016), edge(0.797, 0.033), edge(0.93, 0.01),
     edge(1, -0.005), edge(1, -0.11),
   ], { closed: false })
   kit.shape(cloth, folds, { shade: 0.98 })
@@ -47,8 +48,8 @@ function wrap(kit: Kit<string>, cloth: string, trim: string) {
  * the border sweeps up from the leading edge, over two broad pleats. */
 function shawl(kit: Kit<string>) {
   const edge = (t: number, extra = 0): Vec[] =>
-    Array.from({ length: 28 }, (_, i) => {
-      const a = i * Math.PI / 14
+    Array.from({ length: 36 }, (_, i) => {
+      const a = i * Math.PI / 18
       const x = Math.sin(a), z = Math.cos(a)
       const fold = Math.sin(4 * a + t * 2.4) * 0.028 * (1 - t)
       const width = 0.225 - t * 0.092 + fold + extra
@@ -68,63 +69,62 @@ function shawl(kit: Kit<string>) {
 /** The weight of the folds shifts from one knee to the other. */
 function skirt(kit: Kit<string>, cloth: string, trim: string) {
   const edge = (y: number, radius: number): Vec[] =>
-    Array.from({ length: 24 }, (_, i) => {
-      const a = i * Math.PI / 12
+    Array.from({ length: 36 }, (_, i) => {
+      const a = i * Math.PI / 18
       const tuck = Math.cos(5 * a + y * 3.2) + 0.45 * Math.sin(3 * a - y)
       const r = radius * (1 + (0.134 - y * 0.094) * tuck)
       return [r * Math.sin(a), y + 0.054 * Math.sin(a) + 0.022 * tuck, r * Math.cos(a) * 0.89]
     })
-  kit.shape(cloth, carve([
+  const rows = [
     edge(0.142, 0.327), edge(0.154, 0.364), edge(0.265, 0.349),
     edge(0.51, 0.302), edge(0.756, 0.267), edge(0.92, 0.251),
-  ]), { shade: 0.86 })
+  ]
+  const occlusion = rows.map(row => row.map(([, y], i) => {
+    const crest = Math.cos(5 * i * Math.PI / 18 + y * 3.2)
+    return 1 + 0.32 * Math.min(0, crest)
+  }))
+  kit.shape(cloth, carve(rows, { occlusion }), { shade: 0.86 })
   kit.shape(trim, carve([edge(0.17, 0.369), edge(0.205, 0.364)], { closed: false }))
 }
 
 function torso(kit: Kit<string>, tunic: string, skin: string) {
-  kit.lathe(tunic, [[0, 0.775], [0.241, 0.79], [0.25, 1.02], [0.278, 1.195], [0.228, 1.27], [0.108, 1.311], [0, 1.311]], { segments: 14, scale: [1, 1, 0.77] })
-  kit.drum(skin, 0.091, 0.129, 0.273, { at: [0, 1.384, 0.009], turn: [0.24, 0, 0], segments: 9, bevel: 0 })
+  kit.lathe(tunic, [[0, 0.775], [0.241, 0.79], [0.25, 1.02], [0.278, 1.195], [0.228, 1.27], [0.108, 1.311], [0, 1.311]], { segments: 24, scale: [1, 1, 0.77] })
+  kit.drum(skin, 0.091, 0.129, 0.273, { at: [0, 1.384, 0.009], turn: [0.24, 0, 0], segments: 18, bevel: 0 })
 }
 
 /** Cut a bell sleeve with a turned lip. Each piece hangs from its own joint. */
 function sleeve(kit: Kit<string>, cloth: string, skin: string) {
   const cuff = (y: number, r: number): Vec[] =>
-    Array.from({ length: 14 }, (_, i) => {
-      const a = i * Math.PI / 7
-      const fold = 1 + 0.118 * Math.sin(3 * a + y * 4)
+    Array.from({ length: 24 }, (_, i) => {
+      const a = i * Math.PI / 12
+      const fold = 1 + 0.105 * Math.sin(4 * a + y * 6) + 0.049 * Math.cos(3 * a - y * 7)
       return [r * Math.sin(a) * fold, y + 0.044 * Math.sin(a), r * Math.cos(a) * fold]
     })
   kit.shape(cloth, carve([
-    cuff(-0.242, 0.098), cuff(-0.27, 0.158), cuff(-0.243, 0.16),
-    cuff(-0.065, 0.129), cuff(0.055, 0.105), cuff(0.083, 0.056),
+    cuff(-0.221, 0.094), cuff(-0.266, 0.139), cuff(-0.271, 0.155),
+    cuff(-0.253, 0.163), cuff(-0.235, 0.15), cuff(-0.146, 0.139),
+    cuff(-0.084, 0.124), cuff(-0.053, 0.134), cuff(0.025, 0.12),
+    cuff(0.066, 0.096), cuff(0.094, 0.045),
   ]), { shade: 0.96 })
-  kit.lathe(skin, [[0, -0.366], [0.063, -0.342], [0.078, -0.304], [0.09, -0.157], [0, -0.144]], { segments: 9 })
+  kit.shape(skin, drape([
+    [-0.366, 0.032, 0.032, 0], [-0.344, 0.063, 0.061, 0], [-0.304, 0.078, 0.077, 0],
+    [-0.238, 0.084, 0.089, 0], [-0.164, 0.09, 0.096, 0],
+  ]))
 }
 
 function forearm(kit: Kit<string>, skin: string) {
-  kit.lathe(skin, [[0, -0.29], [0.055, -WRIST], [0.074, -0.127], [0.083, -0.058], [0.071, 0.02], [0.046, 0.052], [0, 0.057]], { segments: 9, shade: 1 })
+  kit.shape(skin, lowerArm(WRIST), { shade: 1 })
 }
 
 function hand(kit: Kit<string>, skin: string) {
-  // Flat palm, curved fingertips, and a thumb lifted clear of the palm.
-  const row = (y: number, w: number, d: number, z: number): Vec[] =>
-    Array.from({ length: 10 }, (_, i) => {
-      const a = i * Math.PI / 5
-      return [w * Math.sin(a), y + 0.014 * Math.sin(a), z + d * Math.cos(a)]
-    })
-  kit.shape(skin, carve([
-    row(-0.195, 0.039, 0.017, 0.04), row(-0.177, 0.066, 0.026, 0.029),
-    row(-0.104, 0.08, 0.041, 0.006), row(-0.055, 0.077, 0.051, 0),
-    row(0.019, 0.052, 0.049, 0),
-  ]), { shade: 0.99 })
-  kit.ball(skin, 0.036, { at: [0.059, -0.074, 0.051], turn: [-0.62, 0, 0.36], scale: [0.85, 1.96, 0.83], segments: 8, shade: 1 })
+  kit.within({ at: [0, -0.077, 0], turn: [0, Math.PI / 2, 0] }, () => makeHand(kit, skin, true, -1))
 }
 
 function lap(kit: Kit<string>, cloth: string, hem: string, border: 'ankle' | 'knee') {
   // The cloth pulls taut across one knee and pools between the ankles.
   const row = (y: number, front: number, back: number, width: number, bias: number, extra = 0): Vec[] =>
-    Array.from({ length: 28 }, (_, i) => {
-      const a = i * Math.PI / 14
+    Array.from({ length: 36 }, (_, i) => {
+      const a = i * Math.PI / 18
       const x = Math.sin(a), z = Math.cos(a)
       const crease = Math.cos(5 * a + y * 3.7) * 0.024 - Math.cos(3 * a - y * 2.4) * 0.023
       const depth = (front - back) / 2
@@ -154,8 +154,8 @@ function lap(kit: Kit<string>, cloth: string, hem: string, border: 'ankle' | 'kn
 }
 
 function shoe(kit: Kit<string>, name: string) {
-  kit.ball(name, 0.105, { at: [0, 0.069, 0.102], scale: [0.97, 0.79, 1.78], segments: 10 })
-  kit.drum(name, 0.072, 0.088, 0.252, { at: [0, 0.193, 0.012], segments: 9, bevel: 0.012 })
+  kit.ball(name, 0.105, { at: [0, 0.069, 0.102], scale: [0.97, 0.79, 1.78], segments: 16 })
+  kit.drum(name, 0.072, 0.088, 0.252, { at: [0, 0.193, 0.012], segments: 18, bevel: 0.012 })
   for (const z of [0.096, 0.196]) {
     kit.drum(name, 0.107, 0.107, 0.045, { at: [0, 0.062, z], turn: [Math.PI / 2, 0, 0], scale: [1, 1, z > 0.1 ? 0.74 : 0.9], open: true, arc: [Math.PI / 2, Math.PI], segments: 8, shade: 0.19 })
   }
@@ -172,11 +172,11 @@ function dagger(kit: Kit<string>, steel: string, grip: string) {
 }
 
 const byName = <Name extends string>(looks: Record<Name, SurfaceLook>, make: (kit: Kit<string>) => void) =>
-  Object.fromEntries(build(looks, (kit) => make(kit as unknown as Kit<string>), 15).map(({ name, geometry }) => [name, geometry])) as Record<Name, ReturnType<typeof build>[number]['geometry']>
+  Object.fromEntries(build(looks, (kit) => make(kit as unknown as Kit<string>), 15).map(({ name, geometry }) => [name, sculpt(geometry, name === 'face' ? 0 : 1.16)])) as Record<Name, ReturnType<typeof build>[number]['geometry']>
 
 export const DAGGER_LOOKS = {
-  steel: { gloss: 0.45, tile: 1, tint: '#e6ecf5' },
-  grip: { tile: 1, tint: '#7d4a2a' },
+  steel: { material: 'iron', tile: 1, tint: '#e6ecf5' },
+  grip: { material: 'leather', tile: 1, tint: '#7d4a2a' },
 } satisfies Record<string, SurfaceLook>
 
 /** Only the heads need separate geometry for each profile. */
@@ -201,29 +201,30 @@ export const senator = cachedModel(() => ({
 }))
 
 export const CAESAR_LOOKS = {
-  tunic: { tile: 0.7, tint: '#fff6e6' },
-  purple: { tile: 0.7, tint: '#882654' },
-  gold: { gloss: 0.32, tile: 1, tint: '#ffc64d' },
+  tunic: { material: 'linen', tile: 0.2, tint: '#fff6e6' },
+  purple: { material: 'linen', tile: 0.2, tint: '#882654' },
+  gold: { material: 'bronze', tile: 1, tint: '#ffc64d' },
   skin: { tile: 1.4, tint: '#eaa15b' },
-  hair: { tile: 1.4, tint: '#d9c9b9' },
+  hair: { material: 'hair', tile: 1.4, tint: '#d9c9b9' },
   leaf: { tile: 1, tint: '#7f9531' },
-  shoe: { tile: 1, tint: '#df9449' },
-  paper: { tile: 1, tint: '#ffedc4' },
+  shoe: { material: 'leather', tile: 1, tint: '#df9449' },
+  paper: { material: 'paper', tile: 1, tint: '#ffedc4' },
   blood: { tile: 1.2, tint: '#a3161c' },
   ...DAGGER_LOOKS,
 } satisfies Record<string, SurfaceLook>
 
-const part = (make: (kit: Kit<keyof typeof CAESAR_LOOKS>) => void) => build(CAESAR_LOOKS, make, 15)
+const part = (make: (kit: Kit<keyof typeof CAESAR_LOOKS>) => void) => sculptParts(build(CAESAR_LOOKS, make, 15))
 const loose = (make: (kit: Kit<string>) => void) => part((kit) => make(kit as unknown as Kit<string>))
 
 /** The rolled upper edge runs down from the left shoulder across the chest. */
 function mantle(kit: Kit<keyof typeof CAESAR_LOOKS>) {
   kit.lathe('purple', [[0, 0.8], [0.255, 0.8], [0.269, 1.218], [0.245, 1.288], [0.115, 1.332], [0.106, 1.318]], { segments: 16, scale: [1, 1, 0.8] })
   const edge = (offset: number, radius: number): Vec[] =>
-    Array.from({ length: 28 }, (_, i) => {
-      const a = i * Math.PI / 14
+    Array.from({ length: 36 }, (_, i) => {
+      const a = i * Math.PI / 18
       const x = Math.sin(a), z = Math.cos(a)
-      return [radius * x, 1.18 + 0.13 * x - 0.083 * z + offset, radius * z * 0.91]
+      const fold = radius + 0.015 * Math.sin(5 * a + offset * 8)
+      return [fold * x, 1.18 + 0.13 * x - 0.112 * z + offset, fold * z * 0.91]
     })
   kit.shape('purple', carve([
     edge(-0.094, 0.214), edge(-0.081, 0.344), edge(-0.013, 0.32),

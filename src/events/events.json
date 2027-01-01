@@ -34,6 +34,17 @@
     "sceneType": "live-diagram"
   },
   {
+    "slug": "210-bce-terracotta-army",
+    "title": "The Terracotta Army",
+    "summary": "Thousands of painted clay soldiers, each with his own face, are buried to guard the tomb of China's First Emperor.",
+    "start": "-210",
+    "approximate": true,
+    "importance": 1,
+    "category": "culture",
+    "place": "Near Xi'an, China",
+    "sceneType": "living-scene"
+  },
+  {
     "slug": "49-bce-fall-of-roman-republic",
     "title": "The fall of the Roman Republic",
     "summary": "Caesar takes power in a civil war. Senators kill him to save the Republic, but new wars end with one man, Augustus, ruling Rome.",

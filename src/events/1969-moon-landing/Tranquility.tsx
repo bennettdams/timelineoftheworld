@@ -9,9 +9,9 @@ import { Built, BuiltMany, Contact } from '../../scene/Surface'
 import { flag, looks } from './eagle'
 
 const soil = {
-  imprint: { tint: '#494751', tile: 1 },
-  ridge: { tint: '#88848b', tile: 1 },
-  edge: { tint: '#a29fa6', tile: 1 },
+  imprint: { material: 'regolith' as const, tint: '#494751', tile: 1 },
+  ridge: { material: 'regolith' as const, tint: '#88848b', tile: 1 },
+  edge: { material: 'regolith' as const, tint: '#a29fa6', tile: 1 },
 }
 
 // The lunar overshoe had a broad toe, a narrower heel and transverse ribs.

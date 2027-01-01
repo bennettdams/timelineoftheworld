@@ -1,16 +1,17 @@
 import { useFrame } from '@react-three/fiber'
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { CatmullRomCurve3, Vector3, type Group } from 'three'
+import { CatmullRomCurve3, Matrix4, Vector3, type Group, type PointLight } from 'three'
 import { cachedModel } from '../../scene/model'
-import { approach, seeded, usePlaying } from '../../scene/motion'
+import { approach, clamp01, ramp, seeded, usePlaying } from '../../scene/motion'
 import { Paint, Part } from '../../scene/Part'
 import { Puffs } from '../../scene/Puffs'
+import { courtyard } from './daylight'
 import { SceneFrame } from '../../scene/SceneFrame'
 import type { SceneProps } from '../../scene/types'
-import { Built } from '../../scene/Surface'
+import { Built, Contact } from '../../scene/Surface'
 import { carriage, drawbridge, LOOKS, TOWER_HEIGHT, TOWERS, wheels as buildWheels } from './architecture'
 import { Paris } from './Paris'
-import { People } from './People'
+import { People, type GunTrack } from './People'
 
 /** Index of each step in details.json. */
 const GATHER = 0
@@ -38,9 +39,11 @@ export default function Scene(props: SceneProps) {
   return (
     <SceneFrame
       {...props}
-      camera={{ position: [7.3, 7.55, 28.8], target: [-1.23, 1.16, 6.6], minDistance: 7, maxDistance: 44, lowest: 0.06, fov: 32 }}
-      sun={{ from: [-1.2, 1, 0.73], color: '#ffe2b7', strength: 3.1 }}
-      haze={{ color: '#c4d2f6', near: 25, far: 45 }}
+      camera={{ position: [7.3, 7.55, 28.8], target: [-1.23, 1.16, 6.6], minDistance: 1.95, maxDistance: 44, lowest: 0.06, fov: 32 }}
+      lighting={courtyard}
+      phase={() => ramp(position.current, 0, 1.2) + ramp(position.current, 1.2, 4.5)}
+      fill={<hemisphereLight args={["#bcd6ff", "#ffdcc2", 0.52]} />}
+      haze={{ color: '#d5dfea', zenith: '#6eaee3', near: 24, far: 48 }}
       shadowSize={22}
       shadowCenter={[0, 1, 4]}
       step={step}
@@ -62,14 +65,13 @@ export default function Scene(props: SceneProps) {
         onStep={setStep}
         onEnd={() => setEnded(true)}
       />
+      <StreetFocus position={position} />
       <Paris />
       <Bridge id="outer-gate" z={9.23} length={1.83} open={step >= BRIDGE} playing={playing} labelAt={[0, 2.4, 0]} />
       <Bridge id="main-gate" z={1.14} length={1.75} open={step === SURRENDER} playing={playing} labelAt={[0, 2.4, 0]} />
       <Crowd step={step} playing={playing} />
-      <Guards step={step} playing={playing} />
-      <Garrison surrendered={step === SURRENDER} />
-      <Cannon side={-1} step={step} playing={playing} />
-      <Cannon side={1} step={step} playing={playing} />
+      <Guards step={step} playing={playing} position={position} />
+      <Garrison surrendered={step === SURRENDER} fighting={fighting} />
 
       {/* Shots from the towers and from the courtyard */}
       <Puffs
@@ -158,17 +160,59 @@ function Bridge({ id, z, length, open, playing, labelAt }: BridgeProps) {
   )
 }
 
+// Keep the initial skyline. As the viewer zooms, bring the pivot down to
+// shoulder height so they can orbit the people instead of the empty gate.
+function StreetFocus({ position }: { position: { current: number } }) {
+  const offset = useMemo(() => new Vector3(), [])
+  const focus = useMemo(() => new Vector3(), [])
+  useFrame(({ controls, camera }) => {
+    if (!controls || !('target' in controls) || !(controls.target instanceof Vector3)) return
+    const target = controls.target
+    const close = 1 - ramp(camera.position.distanceTo(target), 2, 20)
+    const time = position.current
+    const courtyard = ramp(time, 1, 1.53)
+    const guns = ramp(time, 2.85, 3) - ramp(time, 3.46, 3.95)
+    const arrival = paths[1].getPointAt(clamp01(travel(1, time)), focus)
+    const x = (1 - courtyard) * 1.57 + guns * (arrival.x + 0.13) + 4.12 * (ramp(time, 2, 2.26) - ramp(time, 2.73, 3))
+    const z = 14.8 - 9.1 * courtyard + guns * (arrival.z + 0.28 - 5.7)
+    offset.set(-1.23, 1.16, 6.6).lerp(focus.set(x, 0.283, z), close).sub(target)
+    target.add(offset)
+    camera.position.add(offset)
+  })
+  return null
+}
+
+// Leave lanes beside the guns and room for the guards behind them.
+function street(i: number, [a, b]: [number, number]) {
+  const cell = Math.floor(i / 2)
+  const row = Math.floor(cell / 12)
+  const gap = [0.61, 0.71, 0.99, 1.24, 1.64, 2.13, 2.21, 2.16][row]
+  const side = (i + cell) % 2 ? 1 : -1
+  return {
+    x: side * (0.25 + gap + (cell % 12 + a * 0.48) * (5.93 - gap) / 12),
+    z: 11.46 + (row + b * 0.62) * 0.588,
+  }
+}
+
 function Crowd({ step, playing }: { step: number; playing: boolean }) {
   const goal = useCallback(
     (i: number, [a, b]: [number, number]) => {
-      const street = { x: (a - 0.5) * 12, z: 11.5 + b * 4.75 }
       // Some people stay in the street the whole day.
-      if (step === GATHER || i % 5 === 0) return street
-      if (step === BRIDGE) return { x: (a - 0.5) * 12, z: 3.4 + b * 4.6 }
+      if (step === GATHER || i % 5 === 0) return street(i, [a, b])
+      // Scatter within staggered ranks so gestures stay visible from behind.
+      const place = i - Math.floor(i / 5) - 1
+      if (step === BRIDGE) return {
+        x: -5.7 + (place % 19 + a * 0.57) * 0.616,
+        z: 3.38 + (Math.floor(place / 19) + b * 0.52) * 0.6,
+      }
       if (step === SURRENDER) return i % 3 === 0 ? { x: (a - 0.5) * 7, z: 3.2 + b * 4.6 } : { x: (a - 0.5) * 2, z: -2 - b * 4 }
       // Under fire, people keep away from the gate and stay close to the walls.
-      const side = a < 0.5 ? -1 : 1
-      return { x: side * (2.9 + (Math.abs(a - 0.5) * 2) ** 0.7 * 3.6), z: 3.2 + b * 5 }
+      const side = place % 2 ? 1 : -1
+      const cell = Math.floor(place / 2)
+      return {
+        x: side * (3.02 + (cell % 8 + a * 0.4) * 0.44),
+        z: 3.23 + (Math.floor(cell / 8) + b * 0.38) * 0.532,
+      }
     },
     [step],
   )
@@ -179,7 +223,9 @@ function Crowd({ step, playing }: { step: number; playing: boolean }) {
         seed={1789}
         clothes={['#cd4c2b', '#324e91', '#ffeacc', '#884736', '#dfa039', '#506487', '#ffdfa8', '#b05244']}
         goal={goal}
-        start={(_, [a, b]) => ({ x: (a - 0.5) * 12, z: 11.5 + b * 4.75 })}
+        start={street}
+        underFire={step === SHOOTING || step === CANNONS}
+        celebrating={step === SURRENDER}
         playing={playing}
         pace={step === SHOOTING ? 1.8 : 1.25}
       />
@@ -187,25 +233,28 @@ function Crowd({ step, playing }: { step: number; playing: boolean }) {
   )
 }
 
-function Guards({ step, playing }: { step: number; playing: boolean }) {
+function Guards({ step, playing, position }: { step: number; playing: boolean; position: { current: number } }) {
+  const guns = useMemo(() => [-1, 1].map(() => ({ frame: new Matrix4(), effort: 1, distance: 0 })), [])
   const goal = useCallback(
     (i: number) => {
       const side = i % 2 ? 1 : -1
       const row = Math.floor(i / 2)
-      if (step < CANNONS) return { x: side * (0.5 + (row % 4) * 0.4), z: 15.26 + Math.floor(row / 4) * 0.38 }
-      return { x: side * (1.05 + (row % 5) * 0.34), z: 6.9 + Math.floor(row / 5) * 0.42 }
+      if (step < CANNONS) return { x: side * (0.5 + (row % 4) * 0.4), z: 15.94 + Math.floor(row / 4) * 0.41 }
+      return { x: side * (1.56 + (row % 4) * 0.34), z: 7.03 + Math.floor(row / 4) * 0.41 }
     },
     [step],
   )
   return (
     <Part id="guards" labelAt={[0, 1.5, step < CANNONS ? 15.7 : 6.6]}>
-      <People count={36} seed={14} clothes={['#2c4a86']} uniform goal={goal} start={goal} playing={playing} pace={1.4} />
+      <Cannon side={-1} step={step} playing={playing} position={position} track={guns[0]} />
+      <Cannon side={1} step={step} playing={playing} position={position} track={guns[1]} />
+      <People guns={guns} count={36} seed={14} clothes={['#2c4a86']} uniform goal={goal} start={goal} playing={playing} pace={1.4} />
     </Part>
   )
 }
 
 /** Soldiers behind the battlements of the two front towers and along the walls. */
-function Garrison({ surrendered }: { surrendered: boolean }) {
+function Garrison({ surrendered, fighting }: { surrendered: boolean; fighting: boolean }) {
   const places = useMemo(() => {
     const random = seeded(82)
     return Array.from({ length: 34 }, (_, i) => {
@@ -218,7 +267,7 @@ function Garrison({ surrendered }: { surrendered: boolean }) {
   return (
     <Part id="garrison" labelAt={[-2.2, TOWER_HEIGHT + 1.3, 0]}>
       <group position={[0, TOWER_HEIGHT, 0]}>
-        <People count={places.length} seed={82} clothes={['#3d5f9c', '#b0362f', '#3d5f9c', '#3d5f9c']} uniform stationed goal={post} start={post} playing={false} />
+        <People count={places.length} seed={82} clothes={['#3d5f9c', '#b0362f', '#3d5f9c', '#3d5f9c']} uniform stationed underFire={fighting} goal={post} start={post} playing={false} />
       </group>
       <group position={[2.2, TOWER_HEIGHT + 0.2, 0]} visible={surrendered}>
         <mesh position={[0, 0.95, 0]} castShadow>
@@ -237,43 +286,49 @@ function Garrison({ surrendered }: { surrendered: boolean }) {
 const makeCarriage = cachedModel(carriage)
 const makeWheels = cachedModel(buildWheels)
 
-function Cannon({ side, step, playing }: { side: 1 | -1; step: number; playing: boolean }) {
+const paths = [-1, 1].map(side => new CatmullRomCurve3([
+  new Vector3(side * 1.4, 0, 14.46),
+  new Vector3(side * 0.29, 0, 12.35),
+  new Vector3(0, 0, 9.6),
+  new Vector3(side * 0.22, 0, 7.7),
+  new Vector3(side * 0.87, 0, 4.65),
+]))
+
+// Stagger the crews through the narrow bridge. A paused scrub should
+// show the same stride, hand placement and wheel rotation as playback.
+function travel(side: number, time: number) {
+  return ((time - CANNONS) * STEP_SECONDS[CANNONS] - (side === 1 ? 0 : 1.9)) / 6.6
+}
+
+type CannonProps = { side: 1 | -1; step: number; playing: boolean; position: { current: number }; track: GunTrack }
+
+function Cannon({ side, step, playing, position, track }: CannonProps) {
   const gun = useMemo(makeCarriage, [])
   const axle = useMemo(makeWheels, [])
   const cannon = useRef<Group>(null)
   const wheels = useRef<Group>(null)
-  const progress = useRef(0)
   const nextShot = useRef(2 + side)
   const recoil = useRef(0)
+  const flash = useRef<PointLight>(null)
   const [firing, setFiring] = useState(false)
-  const path = useMemo(
-    () =>
-      new CatmullRomCurve3([
-        new Vector3(side * 1.4, 0, 14.66),
-        new Vector3(side * 0.2, 0, 12.6 + side * 0.9),
-        new Vector3(0, 0, 9.6),
-        new Vector3(side * 0.3, 0, 8),
-        new Vector3(side * 0.87, 0, 4.65),
-      ]),
-    [side],
-  )
+  const path = paths[side === 1 ? 1 : 0]
 
   useFrame((_, elapsed) => {
     const delta = playing ? Math.min(elapsed, 0.05) : 0
-    const target = step >= CANNONS ? 1 : 0
-    // One cannon is slower than the other, so they do not meet in the gate.
-    const direction = Math.sign(target - progress.current)
-    progress.current = playing
-      ? Math.min(1, Math.max(0, progress.current + direction * delta * (side === 1 ? 0.16 : 0.115)))
-      : target
-    const t = progress.current
-    path.getPoint(t, cannon.current!.position)
-    // The barrel points at the fortress. On curves the cannon turns with the path.
-    const heading = path.getTangent(Math.min(0.98, t))
-    cannon.current!.rotation.y = Math.PI + Math.atan2(-heading.x, -heading.z) * (1 - t)
-    wheels.current!.rotation.x = -t * 40
+    const t = travel(side, position.current)
+    const progress = clamp01(t)
+    const group = cannon.current!
+    path.getPointAt(progress, group.position)
+    const heading = path.getTangentAt(progress)
+    group.rotation.y = Math.PI + Math.atan2(-heading.x, -heading.z) * (1 - ramp(progress, 0.82, 1))
+    group.updateMatrix()
+    track.frame.copy(group.matrix)
+    track.distance = progress * path.getLength()
+    track.effort = 1 - ramp(t, 1, 1.105)
+    wheels.current!.rotation.x = track.distance / 0.29
 
-    const ready = step === CANNONS && t === 1
+    const ready = step === CANNONS && t >= 1.105
+    if (!ready) recoil.current = 0
     if (ready) {
       nextShot.current -= delta
       if (nextShot.current <= 0) {
@@ -283,20 +338,24 @@ function Cannon({ side, step, playing }: { side: 1 | -1; step: number; playing: 
     }
     recoil.current = Math.max(0, recoil.current - delta * 1.6)
     cannon.current!.position.z += recoil.current ** 2 * 0.35
+    flash.current!.intensity = ready ? 18 * ramp(recoil.current, 0.76, 1) : 0
     const shouldFire = ready && recoil.current > 0.75
     if (shouldFire !== firing) setFiring(shouldFire)
   })
 
   return (
     <>
-      <Part id="guards">
-        <group ref={cannon}>
-          <Built parts={gun} looks={LOOKS} />
-          <group ref={wheels} position={[0, 0.29, 0]}>
-            <Built parts={axle} looks={LOOKS} />
-          </group>
+      <group ref={cannon}>
+        <Built parts={gun} looks={LOOKS} />
+        <Contact at={[0, 0.003, -0.25]} size={[0.98, 1.8]} opacity={0.31} />
+        {[-0.267, 0.267].map(x => (
+          <Contact key={x} at={[x, 0.004, 0]} size={[0.24, 0.52]} opacity={0.55} />
+        ))}
+        <group ref={wheels} position={[0, 0.29, 0]}>
+          <Built parts={axle} looks={LOOKS} />
         </group>
-      </Part>
+      </group>
+      <pointLight ref={flash} position={[side * 0.87, 0.5, 4]} color="#ffad46" intensity={0} distance={4.5} />
       <Puffs
         rate={firing ? 60 : 0}
         playing={playing}

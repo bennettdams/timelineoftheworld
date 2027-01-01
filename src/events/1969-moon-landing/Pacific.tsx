@@ -13,8 +13,8 @@ import { capsule } from './Flight'
 import { Clouds } from './Launch'
 
 const fabric = {
-  orange: { tint: '#f45124', tile: 1, side: DoubleSide },
-  ivory: { tint: '#fff8df', tile: 1, side: DoubleSide },
+  orange: { material: 'linen' as const, tint: '#f45124', tile: 1, side: DoubleSide },
+  ivory: { material: 'linen' as const, tint: '#fff8df', tile: 1, side: DoubleSide },
   line: { tint: '#514c49', tile: 1 },
 }
 const recovery = cachedModel(() => {

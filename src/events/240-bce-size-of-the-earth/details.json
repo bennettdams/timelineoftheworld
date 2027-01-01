@@ -3,7 +3,11 @@
   "sections": [
     {
       "heading": "The same noon in two cities",
-      "text": "Syene, today’s Aswan, lies far to the south of Alexandria. At noon on the summer solstice, the sun there stood overhead and shone straight down a well. At that same moment, an upright rod in Alexandria still cast a short shadow. The sun is so far away that its light arrives in practically parallel rays, so the difference had to come from the ground."
+      "text": "Syene, today’s Aswan, lies far to the south of Alexandria. At noon on the summer solstice, the sun there stood overhead and shone straight down a well. At noon on the same day, an upright rod in Alexandria still cast a short shadow. The sun is so far away that its light arrives in practically parallel rays, so the difference had to come from the ground."
+    },
+    {
+      "heading": "How did they know it was the same time?",
+      "text": "They did not need to signal to each other. In every city, an upright rod casts its shortest shadow of the day at noon. The solstice can be found in the same way, because that is when the noon shadow is the shortest of the whole year. Eratosthenes took Syene to lie due south of Alexandria. Two such cities have noon at the same moment, so noon in one could be compared with noon in the other. The overhead sun in Syene came back every year, which means that nobody had to measure in both places on one day."
     },
     {
       "heading": "How close was he?",
@@ -11,23 +15,25 @@
     },
     {
       "heading": "What we do not know",
-      "text": "His own book, On the Measure of the Earth, is lost. This version comes from a simplified account by a later author, Cleomedes. Other ancient writers give the result as 252,000 stades. The method also rests on approximations: Syene is slightly north of the tropic, and about 3 degrees of longitude east of Alexandria."
+      "text": "His own book, On the Measure of the Earth, is lost. This version comes from a simplified account by a later author, Cleomedes. Other ancient writers give the result as 252,000 stades. The method also rests on approximations. Syene is slightly north of the tropic. It is also about 3 degrees of longitude east of Alexandria, so its noon comes about 12 minutes earlier. That changes little, because the method compares noon with noon."
     },
     {
       "heading": "About the model",
-      "text": "Cities, rods and the well are hugely enlarged. In the close view the ground curves three times more than it should, because the real bend would be hard to see. The labels give the real angle. The last step shows the slice at its true width, one fiftieth of a circle."
+      "text": "Cities, rods and the well are hugely enlarged. The sun is not to scale. It is drawn close and wide so that you can see where the light comes from, and its rays stay parallel. In the close view the ground curves three times more than it should, because the real bend would be hard to see. The labels give the real angle. The last step shows the slice at its true width, one fiftieth of a circle."
     }
   ],
   "annotations": [
     { "id": "rod", "title": "Upright rod", "text": "A rod standing straight up is called a gnomon. The angle between the rod and the sunlight passing its tip came to about 7.2 degrees in Alexandria, one fiftieth of a circle." },
     { "id": "well", "title": "The well at Syene", "text": "At noon on the summer solstice, sunlight was said to reach the bottom of a well here. That only happens when the sun is straight overhead." },
     { "id": "rays", "title": "Parallel sunlight", "text": "The sun is so distant that its rays reach both cities in practically the same direction. If the two rods meet the light at different angles, the rods must be pointing in different directions." },
+    { "id": "sun", "title": "The sun", "text": "The real sun is about 150 million kilometres away and more than 100 times as wide as the Earth. Here it is only a symbol, drawn wide enough for parallel rays to reach both cities." },
     { "id": "distance", "title": "5,000 stades", "text": "The distance used for the journey between the two cities. It is often said that trained walkers paced it out. A stade was a Greek unit of length, and its exact size varied." },
     { "id": "alexandria", "title": "Alexandria", "text": "A port on the Mediterranean and a centre of Greek learning. Eratosthenes came from Cyrene, in today’s Libya, and ran the city’s famous library." }
   ],
   "steps": [
-    { "title": "No shadow in Syene", "text": "It is noon on the summer solstice. The sun stands overhead and lights the bottom of a well. An upright rod casts no shadow." },
-    { "title": "A shadow in Alexandria", "text": "At the same moment, a rod in the north does cast a shadow. The sunlight meets it at an angle of about 7.2 degrees." },
+    { "title": "Waiting for noon", "text": "How do two distant cities measure at the same time? Each one watches a shadow. It shrinks all morning and grows again after noon. The shortest shadow marks noon, without any signal between them." },
+    { "title": "No shadow in Syene", "text": "It is noon on the summer solstice, the longest day of the year. The sun stands overhead and lights the bottom of a well. The rod’s shadow has shrunk to nothing." },
+    { "title": "A shadow in Alexandria", "text": "At noon on the same day, a rod in the north still has a shadow. The sunlight meets it at an angle of about 7.2 degrees." },
     { "title": "What if the ground were flat?", "text": "Flatten the ground and the shadow disappears, because parallel light meets both rods head-on. Bend it again and the shadow returns." },
     { "title": "Down to the centre", "text": "Extend both rods into the Earth and they meet at its centre. The angle there is the same as the shadow angle in Alexandria." },
     { "title": "Fifty slices make a world", "text": "At its true width, the slice is one fiftieth of a circle. Its edge is 5,000 stades long, so the whole way around is 250,000 stades." }
@@ -36,6 +42,7 @@
     { "title": "Eratosthenes measures the Earth, American Physical Society", "url": "https://www.aps.org/apsnews/2006/06/eratosthenes-measures-earth" },
     { "title": "Eratosthenes of Cyrene, MacTutor, University of St Andrews", "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/" },
     { "title": "Earth’s circumference, Wikipedia", "url": "https://en.wikipedia.org/wiki/Earth%27s_circumference" },
+    { "title": "Gnomon, Wikipedia", "url": "https://en.wikipedia.org/wiki/Gnomon" },
     { "title": "Eratosthenes, Wikipedia", "url": "https://en.wikipedia.org/wiki/Eratosthenes" }
   ]
 }

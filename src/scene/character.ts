@@ -2,7 +2,11 @@ import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three'
 import type { Kit, Vec } from './kit'
 
 /** Join horizontal outlines, starting at the front and going towards +x. */
-export function carve(rows: Vec[][], { smooth = true, closed = true } = {}) {
+export function carve(rows: Vec[][], { smooth = true, closed = true, occlusion }: {
+  smooth?: boolean
+  closed?: boolean
+  occlusion?: number[][]
+} = {}) {
   const shape = new BufferGeometry()
   const n = rows[0].length
   const indices: number[] = []
@@ -19,6 +23,7 @@ export function carve(rows: Vec[][], { smooth = true, closed = true } = {}) {
   }
   shape.setIndex(indices)
   shape.setAttribute('position', new Float32BufferAttribute(rows.flat(2), 3))
+  if (occlusion) shape.setAttribute('occlusion', new Float32BufferAttribute(occlusion.flat(), 1))
   // Keep the broad planes of each cut, softening just the transition at a ridge.
   shape.computeVertexNormals()
   const result = shape.toNonIndexed()
@@ -144,13 +149,18 @@ export function carvedHead<Name extends string>(kit: Kit<Name>, skin: Name, hair
 
 /** A garment from hem to shoulder. Shift the centre forwards at each cut
  * for a bent elbow or backwards for a billowing skirt. */
-export function drape(rows: [y: number, width: number, depth: number, pleat: number, z?: number][], folds = 5) {
-  return carve(rows.map(([y, w, d, pleat, z = 0]) =>
+export function drape(rows: [y: number, width: number, depth: number, pleat: number, z?: number, shade?: number][], folds = 5) {
+  // For gathered cloth, carry the shade inside a pleat around the arm
+  // with the cloth. Leave bare limbs and smooth fabric untouched.
+  const shaded = rows.some(row => row[5] !== undefined)
+  const occlusion = shaded ? rows.map(() => [] as number[]) : undefined
+  return carve(rows.map(([y, w, d, pleat, z = 0, shade = 1], row) =>
     Array.from({ length: folds * 4 }, (_, i): Vec => {
       const a = i * Math.PI / (folds * 2)
       const ripple = Math.cos(folds * a + y * 1.7)
       const r = 1 + pleat * ripple
+      occlusion?.[row].push(shade * (1 + Math.min(0, ripple) * Math.min(0.39, pleat * 3.6)))
       return [w * r * Math.sin(a), y + w * pleat * (Math.sin(a) + 0.32 * ripple), z + d * r * Math.cos(a)]
     }),
-  ))
+  ), { occlusion })
 }

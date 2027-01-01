@@ -1,39 +1,19 @@
-import { use, useLayoutEffect, useMemo, useRef } from 'react'
-import { Color, type BufferGeometry, type InstancedMesh, type Matrix4, type Side } from 'three'
-import { finish, type Finish } from './finishes'
-import { HighlightContext } from './highlight'
+import { useLayoutEffect, useRef } from 'react'
+import type { BufferGeometry, InstancedMesh, Matrix4, Side } from 'three'
+import { falloff } from './finishes'
+import { Surface, type MaterialKind } from './Materials'
 import type { Parts, Vec } from './kit'
+
+export { Surface }
 
 export type SurfaceLook = {
   tint: string
   tile: number
   grain?: 'u' | 'v'
-  finish?: Finish
-  /** A broad, soft reflection, reserved for metal, enamel and glass. */
-  gloss?: number
-  /** The colour of the highlight, for surfaces that would blend in with their surroundings. */
+  material?: MaterialKind
+  /** Selection colour for surfaces that blend into their surroundings. */
   glow?: string
   side?: Side
-}
-
-/** Miniature materials share the same light and selection response. */
-export function Surface({ look, plain = false }: { look: SurfaceLook; plain?: boolean }) {
-  const highlight = use(HighlightContext)
-  const gloss = look.gloss ?? 0
-  // Tiles are centred on pale grey to allow both light and dark marks.
-  const tint = useMemo(() => new Color(look.tint).multiplyScalar(look.finish ? 1.26 : 1), [look.tint, look.finish])
-  return (
-    <meshPhongMaterial
-      color={tint}
-      vertexColors={!plain}
-      map={look.finish ? finish(look.finish) : null}
-      specular={gloss > 0.4 ? '#b89c7a' : gloss > 0.12 ? '#544e49' : '#000000'}
-      shininess={6 + gloss * 32}
-      emissive={look.glow ?? '#ffc76d'}
-      emissiveIntensity={highlight * 0.36}
-      side={look.side}
-    />
-  )
 }
 
 /** A soft patch under an object supplements its directional shadow at almost no cost. */
@@ -41,7 +21,7 @@ export function Contact({ at, size, opacity = 0.4 }: { at: Vec; size: [number, n
   return (
     <mesh position={at} rotation-x={-Math.PI / 2} raycast={() => null}>
       <planeGeometry args={size} />
-      <meshBasicMaterial transparent opacity={opacity} color="#352344" map={finish('contact')} depthWrite={false} />
+      <meshBasicMaterial transparent opacity={opacity} color="#352344" map={falloff()} depthWrite={false} />
     </mesh>
   )
 }

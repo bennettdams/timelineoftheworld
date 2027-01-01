@@ -1,3 +1,4 @@
+import { Glow } from '../../scene/Glow'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { Color, DoubleSide, type Group, type Mesh, type Texture } from 'three'
@@ -49,13 +50,15 @@ export function Foundry({ position, letter }: { position: RefObject<number>; let
       <group position={[3.74, 1.2, 1.22]} rotation-x={-0.2}><Glyph texture={texture} color="#6d2f1f" /></group>
 
       <mesh position={[POT[0] + 0.03, POT[1] + 0.03, POT[2]]} rotation-x={-Math.PI / 2}><circleGeometry args={[0.28, 24]} /><meshBasicMaterial color={MOLTEN} /></mesh>
+      <Glow at={[POT[0] + 0.03, POT[1] + 0.06, POT[2]]} size={0.98} color="#ff9a38" opacity={0.52} />
+      <pointLight position={[POT[0], POT[1] + 0.18, POT[2]]} intensity={0.85} distance={1.7} color="#ff8629" />
       <group position={[POT[0] + 0.03, 0.25, POT[2] + 0.51]}>
         {[-0.14, -0.065, 0.017, 0.108, 0.155].map((x, i) => (
           <mesh key={x} position={[x, i % 2 ? 0.088 : 0.022, 0]} rotation-z={x} scale={[0.072, i % 2 ? 0.166 : 0.084, 0.034]}>
             <sphereGeometry args={[1, 7, 5]} /><meshBasicMaterial color={i % 2 ? '#ee591e' : MOLTEN} />
           </mesh>
         ))}
-        <pointLight color="#ff8522" intensity={0.45} distance={1.4} position={[0, 0.13, 0.27]} />
+        <pointLight color="#ff8522" intensity={1.18} distance={2.4} position={[0, 0.13, 0.27]} />
       </group>
 
       <group position={MOULD}>
@@ -67,7 +70,7 @@ export function Foundry({ position, letter }: { position: RefObject<number>; let
       </group>
       <mesh ref={stream} position={[MOULD[0], MOULD[1] + 0.37, MOULD[2]]}><cylinderGeometry args={[0.014, 0.01, 0.24, 8]} /><meshBasicMaterial color={MOLTEN} /></mesh>
       <group ref={cast}>
-        <mesh castShadow><boxGeometry args={[0.24, 0.3, 0.26]} /><Paint color="#c3c4d4" gloss={0.5} /></mesh>
+        <mesh castShadow><boxGeometry args={[0.24, 0.3, 0.26]} /><Paint color="#c3c4d4" material="iron" /></mesh>
         <group position-y={0.15} rotation-x={-Math.PI / 2}><group position-z={-0.05}><Glyph texture={texture} color="#4a4858" mirrored /></group></group>
       </group>
     </Part>

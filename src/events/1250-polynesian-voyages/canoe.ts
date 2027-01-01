@@ -1,15 +1,19 @@
-import { CatmullRomCurve3, DoubleSide, PlaneGeometry, Vector3 } from 'three'
-import { carvedHead } from '../../scene/character'
+import { CatmullRomCurve3, DoubleSide, Euler, PlaneGeometry, Vector3 } from 'three'
+import { chest, reach, sculptParts, stance, wrapSkirt } from '../../scene/sculpt'
+import { carve, carvedHead } from '../../scene/character'
 import { build, type Kit, type Vec } from '../../scene/kit'
 import { cachedModel } from '../../scene/model'
 import type { SurfaceLook } from '../../scene/Surface'
 
-const wood = (tint: string): SurfaceLook => ({ tint, tile: 1.8, finish: 'wood', grain: 'v', side: DoubleSide })
+const wood = (tint: string): SurfaceLook => ({ tint, tile: 1.8, material: 'oak', grain: 'v', side: DoubleSide })
 const matte = (tint: string): SurfaceLook => ({ tint, tile: 1, side: DoubleSide })
 export const looks = {
   keel: wood('#60312a'), cedar: wood('#ac5632'), rail: wood('#ec994d'), deck: wood('#c78245'),
-  rope: matte('#f3c683'), cord: matte('#693926'), flax: { ...matte('#ffdaa0'), finish: 'cloth' as const, tile: 2 }, straw: { ...matte('#f8ba65'), finish: 'cloth' as const, tile: 2 },
+  rope: matte('#f3c683'), cord: matte('#693926'), flax: { material: 'matting' as const, ...matte('#ffdaa0'), tile: 2 }, straw: { material: 'matting' as const, ...matte('#f8ba65'), tile: 2 },
   red: matte('#c03f24'), ink: matte('#572527'), teal: matte('#1e736f'), gourd: matte('#df843b'),
+  bark: { material: 'linen' as const, tint: '#ffe3b2', tile: 0.3 },
+  ochre: { material: 'linen' as const, tint: '#c83e23', tile: 0.3 },
+  lagoon: { material: 'linen' as const, tint: '#247d76', tile: 0.3 },
   hair: matte('#301d22'), skin: matte('#b9633a'), bronze: matte('#90472b'),
 }
 type Name = keyof typeof looks
@@ -109,7 +113,7 @@ function rig(k: Tools) {
     for (let i = 1; i <= 11; i++) {
       k.ring('rope', 0.086, 0.026, { at: sail(u, i / 11), turn: [Math.PI / 2, 0, u ? 0.65 : -0.06], segments: 12 })
     }
-    for (const sign of [-1, 1]) line(k, 'cord', 0.024, sail(u, 0.985), [u ? -2.7 : 2.7, 0.86, sign * 1.7])
+    for (const sign of [-1, 1]) line(k, 'cord', 0.024, sail(u, 0.985), [u ? -3.035 : 3.035, 0.93, sign * 1.65])
   }
   line(k, 'cord', 0.026, sail(0, 1), [5.65, 1.07, 1.42])
   line(k, 'keel', 0.12, [1.32, 0.93, 0], [1.32, 1.61, 0])
@@ -133,52 +137,90 @@ function stores(k: Tools) {
   }
 }
 
+const grip: Vec = [-2.44, 2.06, 1.52]
+const blade: Vec = [-5.65, -0.42, 2.45]
+
 function crew(k: Tools) {
-  // The lookout points along the star path. The helmsman reaches aft for the paddle.
-  function person(x: number, z: number, angle: number, role: 'lookout' | 'helm' | 'sailor', cloth: Name, size: number) {
-    const skin = cloth === 'teal' || cloth === 'straw' ? 'bronze' : 'skin'
-    const helm = role === 'helm'
-    const lookout = role === 'lookout'
+  type Role = 'lookout' | 'helm' | 'haul' | 'watch' | 'lash'
+  function person(x: number, z: number, angle: number, role: Role, cloth: Name, size: number,
+    step: number, bend: number, spine: Vec, gaze: Vec) {
+    const skin = role === 'helm' || role === 'watch' ? 'bronze' : 'skin'
+    const trim = cloth === 'bark' ? 'ochre' : 'bark'
+    // Work in the figure's frame so both grips land on the same sloping shaft.
+    const shaft = (t: number): Vec => {
+      const point = new Vector3(...grip).lerp(new Vector3(...blade), t)
+      point.sub(new Vector3(x, 0.95, z)).applyAxisAngle(new Vector3(0, 1, 0), -angle).divideScalar(size)
+      return [point.x, point.y + bend, point.z]
+    }
+    const shoulder = (side: number): Vec => {
+      const p = new Vector3(side * 0.234, 0.342, 0).applyEuler(new Euler(...spine))
+      return [p.x, p.y + 0.74, p.z]
+    }
     k.within({ at: [x, 0.95, z], turn: [0, angle, 0], scale: size }, () => {
-      for (const s of [-1, 1]) {
-        line(k, skin, 0.087, [s * 0.12, 0.55, 0], [s * 0.17, 0.08, s * 0.11])
-        k.box(skin, [0.17, 0.11, 0.29], { at: [s * 0.17, 0.055, s * 0.11 + 0.07], bevel: 0.049 })
-      }
-      k.lathe(cloth, [[0, 0.31], [0.3, 0.31], [0.32, 0.35], [0.216, 0.77], [0, 0.78]], { scale: [1, 1, 0.75], segments: 10 })
-      k.drum('flax', 0.31, 0.316, 0.056, { at: [0, 0.39, 0], scale: [1, 1, 0.75], segments: 10 })
-      k.lathe(skin, [[0, 0.65], [0.22, 0.65], [0.28, 1.08], [0.25, 1.13], [0.1, 1.19], [0.1, 1.29]], { scale: [1, 1, 0.68], segments: 12 })
-      k.drum('ink', 0.24, 0.24, 0.104, { at: [0, 0.75, 0], scale: [1, 1, 0.76], segments: 12 })
-      k.box(cloth, [0.145, 0.56, 0.374], { at: [-0.035, 0.96, 0], turn: [0, 0, 0.71], bevel: 0.05 })
-      for (const s of [-1, 1]) {
-        const point = lookout && s === -1
-        const reach = helm || point
-        const palm: Vec = point ? [-0.32, 1.31, 0.66] : helm ? [s * 0.12, 1.01 - s * 0.12, 0.48] : [s * 0.25, 0.72, 0.18]
-        line(k, skin, 0.081, [s * 0.19, 1.07, 0], [s * 0.334, point ? 1.18 : 0.85, reach ? 0.24 : 0.03], palm)
-        k.ball(skin, 0.093, { at: palm, scale: [0.84, 1, point ? 1.6 : 1] })
-        k.ball(skin, 0.045, { at: [palm[0] - s * 0.056, palm[1] + 0.066, palm[2]] })
-      }
-      k.within({ at: [0, 1.39, 0.045], turn: [lookout ? -0.14 : 0, helm ? -0.9 : 0.08, 0] }, () => {
-        carvedHead(k, skin, 'hair', helm ? 'square' : lookout ? 'long' : 'round', { fringe: false })
-        if (cloth !== 'teal') {
-          k.ball('hair', 0.117, { at: [0, 0.25, -0.107], scale: [1.11, 1, 1.09] })
-          k.ring('red', 0.099, 0.025, { at: [0, 0.2, -0.09], turn: [1.16, 0, 0], segments: 12 })
+      stance(k, skin, 0.175 + bend * 0.25, step, bend)
+      k.within({ at: [0, -bend, 0] }, () => {
+        wrapSkirt(k, cloth, trim, step, 0.315 + bend * 0.48, 'ink')
+        k.within({ at: [0, 0.74, 0], turn: spine }, () => {
+          k.within({ at: [0, -0.74, 0] }, () => {
+            k.shape(skin, chest(), { shade: 1 })
+            const band = (h: number, puff: number): Vec[] => Array.from({ length: 32 }, (_, i) => {
+              const a = i * Math.PI / 16
+              const u = Math.sin(a)
+              const r = 0.268 + puff + 0.024 * u
+              return [u * r, 0.975 + 0.154 * u + h, Math.cos(a) * (0.188 + puff)]
+            })
+            k.shape(cloth, carve([band(-0.08, 0), band(-0.063, 0.014), band(-0.039, 0.001),
+              band(0.033, 0.014), band(0.06, 0.006)], { closed: false }))
+            k.within({ at: [0, 1.392, 0.045], turn: gaze }, () => {
+              carvedHead(k, skin, 'hair', role === 'helm' ? 'square' : role === 'lookout' ? 'long' : 'round', { fringe: false })
+              if (cloth !== 'lagoon') {
+                k.ball('hair', 0.117, { at: [0, 0.25, -0.107], scale: [1.11, 1, 1.09], segments: 18 })
+                k.ring('red', 0.099, 0.025, { at: [0, 0.2, -0.09], turn: [1.16, 0, 0], segments: 20 })
+              }
+            })
+          })
+        })
+        const arm = (side: number, elbow: Vec, palm: Vec, open = false, roll = 0) =>
+          reach(k, skin, side, shoulder(side), elbow, palm, open, roll)
+        switch (role) {
+          case 'helm':
+            arm(-1, [-0.411, 0.864, 0.285], shaft(0.108), false, 0.8)
+            arm(1, [0.377, 0.955, 0.238], shaft(0.005), false, -0.76)
+            break
+          case 'lookout':
+            arm(-1, [-0.398, 1.204, 0.333], [-0.409, 1.422, 0.626], true, 1.41)
+            arm(1, [0.429, 0.878, -0.147], [0.245, 0.78, 0.116])
+            break
+          case 'haul':
+            arm(-1, [-0.302, 1.226, 0.211], [-0.084, 1.45, 0.399])
+            arm(1, [0.363, 0.881, 0.16], [0.057, 1.047, 0.347])
+            line(k, 'rope', 0.031, [0.32, 0.052, 0.24], [0.057, 1.047, 0.347], [-0.084, 1.45, 0.399], [0.4125, 4.277, 1.4])
+            break
+          case 'watch':
+            arm(-1, [-0.399, 0.838, -0.014], [-0.223, 0.759, 0.243])
+            arm(1, [0.465, 1.278, 0.191], [0.149, 1.548, 0.269], true, 1.46)
+            break
+          case 'lash':
+            arm(-1, [-0.292, 0.675, 0.391], [-0.11, 0.38, 0.572], true)
+            arm(1, [0.281, 0.647, 0.363], [0.132, 0.429, 0.621])
+            line(k, 'rope', 0.026, [-0.28, bend, 0.42], [-0.11, 0.38, 0.572], [0.132, 0.429, 0.621], [0.083, 0.44, 1.03])
         }
       })
     })
   }
-  person(2.45, 1.13, 1.24, 'lookout', 'red', 0.94)
-  person(-2.39, 1.23, -0.88, 'helm', 'teal', 0.93)
-  person(0.52, -1.02, 1.68, 'sailor', 'flax', 0.8)
-  person(-2.34, -1.05, 0.83, 'sailor', 'straw', 0.87)
-  person(0.67, 1.05, 1.85, 'sailor', 'teal', 0.76)
+  person(2.31, 1.04, 1.24, 'lookout', 'ochre', 0.94, -0.19, 0.035, [0.12, 0.2, 0.08], [-0.29, -0.27, 0.03])
+  person(-2.31, 1.1, -0.8, 'helm', 'lagoon', 0.93, 0.15, 0.081, [0.14, 0.29, 0.09], [-0.14, 0.97, -0.08])
+  person(1.35, -1.12, 0, 'haul', 'bark', 0.8, -0.176, 0.052, [-0.12, 0.17, 0.09], [-0.34, -0.43, 0.06])
+  person(-2.24, -0.883, 0.83, 'watch', 'bark', 0.87, 0.1, 0.018, [-0.045, -0.15, -0.07], [-0.22, 0.265, -0.045])
+  person(0.95, 0.75, 2.61, 'lash', 'lagoon', 0.76, 0.18, 0.223, [0.635, -0.18, 0.074], [0.298, 0.19, -0.065])
 }
 
 function paddle(k: Tools) {
-  line(k, 'rail', 0.052, [-2.44, 2.06, 1.52], [-5.65, -0.42, 2.45])
+  line(k, 'rail', 0.052, grip, blade)
   k.ball('cedar', 0.21, { at: [-5.27, -0.13, 2.34], scale: [4.1, 1.15, 0.29], turn: [0, 0.29, 0.65] })
 }
 
 export const canoe = cachedModel(() => ({
-  hulls: build(looks, platform), sail: build(looks, rig), crew: build(looks, crew),
+  hulls: build(looks, platform), sail: build(looks, rig), crew: sculptParts(build(looks, crew)),
   stores: build(looks, stores), paddle: build(looks, paddle),
 }))

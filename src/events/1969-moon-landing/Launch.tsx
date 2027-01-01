@@ -1,3 +1,4 @@
+import { Glow } from '../../scene/Glow'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, type RefObject } from 'react'
 import { BackSide, Color, LineCurve3, Matrix4, Vector3, type Group, type InstancedMesh, type MeshBasicMaterial, type PointLight } from 'three'
@@ -10,12 +11,12 @@ import { flag, looks } from './eagle'
 
 const paint = {
   ...looks,
-  tower: { tint: '#c14127', tile: 1 },
-  concrete: { finish: 'plaster' as const, tint: '#aaa6a0', tile: 3 },
+  tower: { material: 'enamel' as const, tint: '#c14127', tile: 1 },
+  concrete: { material: 'concrete' as const, tint: '#aaa6a0', tile: 3 },
   grass: { tint: '#90a65b', tile: 1 },
   brush: { tint: '#54744f', tile: 1 },
   vapor: { tint: '#fffdfa', tile: 1 },
-  water: { tint: '#428ba8', tile: 1 },
+  water: { material: 'water' as const, tint: '#428ba8', tile: 1 },
 }
 const quarter = Math.PI / 2
 type Tools = Kit<keyof typeof paint>
@@ -214,7 +215,7 @@ function Exhaust({ position }: { position: RefObject<number> }) {
   return (
     <instancedMesh ref={smoke} args={[undefined, undefined, puffs.length]} frustumCulled={false} raycast={() => null}>
       <sphereGeometry args={[1, 12, 9]} />
-      <meshLambertMaterial />
+      <meshStandardMaterial />
     </instancedMesh>
   )
 }
@@ -246,7 +247,7 @@ export function Launch({ position }: { position: RefObject<number> }) {
     const width = t < 0.7 ? 1 : 0.73
     flame.current!.scale.set(width, fire * (1 + Math.sin(t * 207) * 0.047), width)
     flame.current!.visible = fire > 0
-    light.current!.intensity = 6 * fire
+    light.current!.intensity = 17 * fire
   })
   return (
     <>
@@ -268,7 +269,8 @@ export function Launch({ position }: { position: RefObject<number> }) {
           <Built parts={second} looks={paint} />
         </Part>
         <group ref={flame}>
-          <pointLight ref={light} distance={3.5} color="#ff9c3d" />
+          <pointLight ref={light} distance={6.5} color="#ff9c3d" />
+          <Glow at={[0, -0.75, 0]} size={5.3} color="#ffb45c" opacity={0.87} />
           <mesh position-y={-2.95} raycast={() => null}>
             <cylinderGeometry args={[0.67, 0.025, 6, 24]} />
             <meshBasicMaterial color="#ff7412" transparent opacity={0.53} depthWrite={false} />

@@ -1,21 +1,21 @@
-import { ExtrudeGeometry, PlaneGeometry, Shape } from 'three'
+import { ExtrudeGeometry, PlaneGeometry, Shape, TorusGeometry } from 'three'
 import { build } from '../../scene/kit'
 import type { SurfaceLook } from '../../scene/Surface'
 
 export const LOOKS = {
-  stone: { finish: 'stone', tile: 2.15, tint: '#edc797' },
-  trim: { finish: 'plaster', tile: 1.9, tint: '#ffe9c2' },
-  base: { finish: 'stone', tile: 2, tint: '#c99578' },
-  plaster: { finish: 'plaster', tile: 2.1, tint: '#ffc99b' },
-  roof: { finish: 'slate', tile: 2.8, tint: '#7c84ad' },
-  paving: { finish: 'stone', tile: 3.2, tint: '#d7ac88' },
-  ditch: { tile: 1.7, tint: '#63839c' },
-  oak: { finish: 'wood', grain: 'v', tile: 1.15, tint: '#ad6540' },
-  shutter: { finish: 'wood', grain: 'v', tile: 0.85, tint: '#788091' },
-  iron: { gloss: 0.28, tile: 0.4, tint: '#524156' },
-  bronze: { gloss: 0.4, tile: 0.46, tint: '#956349' },
-  recess: { tile: 1, tint: '#594051' },
-  glass: { tile: 1, tint: '#585878' },
+  stone: { material: 'limestone', tile: 2.18, tint: '#dac7ab' },
+  trim: { material: 'plaster', tile: 1.9, tint: '#f4e4c8' },
+  base: { material: 'limestone', tile: 2, tint: '#a4917c' },
+  plaster: { material: 'plaster', tile: 2.1, tint: '#f0d7b6' },
+  roof: { material: 'slate', tile: 2.8, tint: '#667995' },
+  paving: { material: 'setts', tile: 1.79, tint: '#c4ae92' },
+  ditch: { tile: 1.7, tint: '#577c84' },
+  oak: { material: 'oak', grain: 'v', tile: 0.87, tint: '#b87843' },
+  shutter: { material: 'oak', grain: 'v', tile: 0.85, tint: '#547676' },
+  iron: { material: 'iron', tile: 0.52, tint: '#555866' },
+  bronze: { material: 'bronze', tile: 0.7, tint: '#bb8c52' },
+  recess: { tile: 1, tint: '#302c39' },
+  glass: { material: 'glass', tile: 1, tint: '#3e5164' },
 } satisfies Record<string, SurfaceLook>
 
 export const TOWER_HEIGHT = 6.1
@@ -195,7 +195,7 @@ export function house(floors: number, seed: number, distant = false) {
 
 export function carriage() {
   return build(LOOKS, (kit) => {
-    kit.box('oak', [0.2, 0.14, 1.13], { at: [0, 0.2, -0.36], turn: [0.28, 0, 0] })
+    kit.box('oak', [0.2, 0.14, 1.13], { at: [0, 0.213, -0.36], turn: [-0.25, 0, 0] })
     for (const x of [-0.144, 0.144]) {
       kit.box('oak', [0.07, 0.15, 0.65], { at: [x, 0.334, -0.13], turn: [0.13, 0, 0] })
       kit.box('iron', [0.08, 0.175, 0.045], { at: [x, 0.365, 0.024] })
@@ -216,7 +216,11 @@ export function wheels() {
     kit.drum('iron', 0.045, 0.045, 0.7, { turn: [0, 0, Math.PI / 2], segments: 12 })
     for (const x of [-0.267, 0.267]) {
       kit.within({ at: [x, 0, 0], turn: [0, Math.PI / 2, 0] }, () => {
-        kit.ring('oak', 0.254, 0.028)
+        // Bend the oak grain along the wheel. The iron tyre wraps across it.
+        const rim = new TorusGeometry(0.254, 0.028, 12, 56)
+        const uv = rim.getAttribute('uv')
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i) * 0.028 * circle, uv.getX(i) * 2 * LOOKS.oak.tile)
+        kit.shape('oak', rim)
         kit.ring('iron', 0.28, 0.012)
         for (let i = 0; i < 6; i++) kit.box('oak', [0.022, 0.5, 0.028], { turn: [0, 0, i * Math.PI / 6], bevel: 0.004 })
       })

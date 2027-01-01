@@ -1,25 +1,25 @@
 import { Matrix4, Vector3 } from 'three'
-import { build, type Kit } from '../../scene/kit'
+import { build, type Kit, type Vec } from '../../scene/kit'
 import { cachedModel } from '../../scene/model'
 import { seeded } from '../../scene/motion'
 import type { SurfaceLook } from '../../scene/Surface'
 
 export const looks = {
-  concrete: { finish: 'plaster', tint: '#b5b2ae', tile: 2.6 },
-  cap: { finish: 'plaster', tint: '#e1d6bd', tile: 1 },
-  stone: { finish: 'plaster', tint: '#777b89', tile: 2 },
-  road: { finish: 'clay', tint: '#424353', tile: 3 },
-  steel: { tint: '#3a485a', tile: 1, gloss: 0.3 },
+  concrete: { material: 'concrete', tint: '#b5b2ae', tile: 2.6 },
+  cap: { material: 'concrete', tint: '#e1d6bd', tile: 1 },
+  stone: { material: 'concrete', tint: '#777b89', tile: 2 },
+  road: { material: 'asphalt', tint: '#424353', tile: 3 },
+  steel: { material: 'iron', tint: '#3a485a', tile: 1 },
   black: { tint: '#181926', tile: 1 },
-  red: { tint: '#e43829', tile: 1, gloss: 0.24 },
+  red: { material: 'enamel', tint: '#e43829', tile: 1 },
   cream: { tint: '#fff2ce', tile: 1 },
-  blue: { tint: '#40728b', tile: 1 },
-  glass: { tint: '#24445c', tile: 1, gloss: 0.38 },
+  blue: { material: 'enamel', tint: '#40728b', tile: 1 },
+  glass: { material: 'glass', tint: '#24445c', tile: 1 },
   light: { tint: '#ffcb79', tile: 1 },
   yellow: { tint: '#ffb333', tile: 1 },
-  wood: { tint: '#ac6036', tile: 2, grain: 'v', finish: 'wood' },
-  brick: { tint: '#75545a', tile: 2, finish: 'brick' },
-  facade: { finish: 'plaster', tint: '#555673', tile: 3 },
+  wood: { tint: '#ac6036', tile: 2, grain: 'v', material: 'oak' },
+  brick: { tint: '#75545a', tile: 2, material: 'brick' },
+  facade: { material: 'plaster', tint: '#555673', tile: 3 },
   leaves: { tint: '#ba592b', tile: 1 },
 } satisfies Record<string, SurfaceLook>
 
@@ -88,6 +88,8 @@ export const panels = [-1, 1].flatMap(side => Array.from({ length: 32 }, (_, i) 
   new Matrix4().makeTranslation(1 + side * (3.6 + i * 1.2), 0, 0)))
 export const inner = panels.map(matrix => matrix.clone().scale(new Vector3(1, 0.67, 1)).setPosition(matrix.elements[12], 0, -8))
 
+export const searchlight = { at: [1, 8.06, 1], turn: [1.01, 0.59, 0] } satisfies { at: Vec; turn: Vec }
+
 export const tower = model(k => {
   k.box('concrete', [1.77, 5.46, 1.77], { at: [0, 2.73, 0] })
   for (let i = 1; i < 6; i++) k.box('stone', [1.79, 0.036, 1.79], { at: [0, i, 0] })
@@ -102,8 +104,8 @@ export const tower = model(k => {
   }
   k.box('steel', [3.16, 0.21, 3.16], { at: [0, 7.05, 0] })
   k.box('cap', [3.04, 0.11, 3.04], { at: [0, 7.19, 0] })
-  k.box('black', [0.16, 0.51, 0.16], { at: [0, 7.42, 0] })
-  k.within({ at: [0, 7.72, 0], turn: [0.36, -0.51, 0] }, () => {
+  k.box('black', [0.16, 0.85, 0.16], { at: [1, 7.63, 1] })
+  k.within(searchlight, () => {
     k.drum('steel', 0.37, 0.28, 0.74, { turn: [horizontal, 0, 0] })
     k.drum('cream', 0.32, 0.32, 0.04, { at: [0, 0, 0.38], turn: [horizontal, 0, 0] })
   })

@@ -10,7 +10,7 @@ import { TextSprite } from '../../scene/TextSprite'
 
 const terrain = {
   fern: { tint: '#39735c', tile: 1 }, ridge: { tint: '#366074', tile: 1 },
-  sand: { tint: '#dbb277', tile: 1 }, bush: { tint: '#214f47', tile: 1 },
+  sand: { material: 'sand' as const, tint: '#dbb277', tile: 1 }, bush: { tint: '#214f47', tile: 1 },
 }
 const land = cachedModel(() => build(terrain, k => {
   const rand = seeded(447)
@@ -144,7 +144,7 @@ export function Pacific({ position }: { position: RefObject<number> }) {
       <group rotation-x={-27 * deg}>
         <mesh rotation-y={(-90 - 192) * deg}>
           <sphereGeometry args={[radius, 96, 64]} />
-          <meshPhongMaterial map={map()} specular="#274255" shininess={14} />
+          <meshStandardMaterial map={map()} roughness={0.65} />
         </mesh>
       </group>
       <mesh ref={route}>

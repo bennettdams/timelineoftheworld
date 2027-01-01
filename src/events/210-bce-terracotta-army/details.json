@@ -1,0 +1,54 @@
+{
+  "intro": "In March 1974, farmers digging a well near Xi’an in China hit pieces of a clay soldier. Thousands more were standing in the ground around him. They had guarded the tomb of China’s First Emperor for more than 2,000 years, and no two seem to be quite the same.",
+  "sections": [
+    {
+      "heading": "An army for the afterlife",
+      "text": "Ying Zheng became King of Qin in 246 BCE, at the age of 13. By 221 BCE he had conquered the rival states and called himself Qin Shi Huang, the First Emperor. Work on his tomb went on for most of his reign. He died in 210 BCE, and his dynasty fell within four years."
+    },
+    {
+      "heading": "Who made it?",
+      "text": "The writer Sima Qian, working about a century later, speaks of 700,000 labourers. Historians doubt that number. But mass graves near the tomb hold the remains of craftsmen and labourers, among them convicts in chains. On the soldiers of Pit 1, archaeologists have found the names of 87 makers. The names let officials check who had done the work."
+    },
+    {
+      "heading": "Portraits of real men?",
+      "text": "Researchers compared 30 ears from the army and found no two alike, though that is a tiny sample. Some take such differences as a sign that real soldiers were the models. Others point out that heads were shaped in moulds and finished by hand, which also gives endless variety. The question is still open."
+    },
+    {
+      "heading": "Still in the ground",
+      "text": "The army is thought to number almost 8,000 soldiers in three pits. Most of them have not been dug up. The emperor’s burial chamber has never been opened. Archaeologists are in no hurry, because what happened to the paint could happen to whatever is inside."
+    },
+    {
+      "heading": "About the model",
+      "text": "Your soldier is unusually lucky. When the roof of the pit came down, it smashed the figures, and most have to be pieced together from fragments. The colours here follow pigments found on the army, but this exact outfit is invented. So are the workshop and its tools. Pit 1 is shown with the 6,000 or so soldiers it is thought to hold. We left out its wooden chariots and their clay horses, and moved the emperor’s burial mound much closer."
+    }
+  ],
+  "annotations": [
+    { "id": "armour", "title": "Clay armour", "text": "Each plate copies a piece of real armour, down to the cords that held it. Plates on the chest overlap downwards. On the belly they overlap upwards, so that a soldier could bend." },
+    { "id": "hair", "title": "Head and hair", "text": "Heads were made and fired separately. Ears, braids and topknots were added to the rough shape, and the face was finished by hand. That is how a few basic shapes became thousands of different men." },
+    { "id": "hands", "title": "The empty hand", "text": "When he was found, his fingers were curled around nothing. Most soldiers once carried real weapons with wooden shafts. The wood has rotted, but tens of thousands of bronze pieces were left behind, most of them arrowheads." },
+    { "id": "stamp", "title": "The maker’s mark", "text": "The sign 宮, “palace”, was stamped into the hem of some robes, often with a maker’s name. It was pressed in before firing. Nobody was meant to see it, because lacquer and paint would cover it." },
+    { "id": "potters", "title": "The potters", "text": "A small team may have built each soldier from start to finish. The names of some of these people also appear on bricks and roof tiles, so they were probably used to making building materials." },
+    { "id": "walls", "title": "Walls of earth", "text": "Walls of pounded earth divide the pit into long corridors with brick floors. Timber held up the roof. In most corridors the soldiers stand four abreast." },
+    { "id": "roof", "title": "The buried roof", "text": "Logs lay across the corridors, covered by mats and a thick layer of earth. From above, there was nothing to see. Traces of charcoal show that the pit later burned, and the roof fell in on the army." },
+    { "id": "mound", "title": "The emperor’s tomb", "text": "The First Emperor lies under this mound, west of his army. The burial chamber is still sealed. The soil above it contains unusually high levels of mercury. Sima Qian wrote that rivers of it flowed inside." }
+  ],
+  "steps": [
+    { "title": "Out of the earth", "time": "1974", "text": "A soldier emerges from the yellow earth of northern China. Sweep or tap the ground to brush it away. There is still paint on his face and robe, and it is about to meet the air." },
+    { "title": "Four minutes of colour", "text": "Under the paint lies a coat of lacquer. In one study it began to curl after 15 seconds in the dry air and flaked off within four minutes. Watch him lose his colours, then give them back. Green was the most common." },
+    { "title": "From the ground up", "time": "Before 210 BCE", "text": "Each soldier was built from thick coils of clay, from the feet up. The head was made separately." },
+    { "title": "Into the ranks", "text": "Your soldier takes his place in Pit 1. A weapon goes into his hand. He faces east, with the emperor’s tomb behind him. The men around him have different faces, beards and clothes." },
+    { "title": "An army underground", "text": "About 6,000 soldiers are thought to stand in this pit alone. Then it was roofed and buried. Fire, damp and time took the wood and the colour. What is left is the army we know, in bare clay." }
+  ],
+  "sources": [
+    { "title": "Marking Practices and the Making of the Qin Terracotta Army, Xiuzhen Li and others, 2016", "url": "https://discovery.ucl.ac.uk/id/eprint/1504424/1/bevan_Lietal16_postprint.pdf" },
+    { "title": "Terra-Cotta Warriors in Color, National Geographic", "url": "https://www.nationalgeographic.com/magazine/article/terra-cotta-warriors" },
+    { "title": "China’s terra-cotta warriors were built by an army of artisans, Marcos Martinón-Torres, National Geographic", "url": "https://www.nationalgeographic.com/history/history-magazine/article/china-terra-cotta-warriors-made-by-army-artisans" },
+    { "title": "Discoveries May Rewrite History of China’s Terra-Cotta Warriors, National Geographic", "url": "https://www.nationalgeographic.com/history/article/china-first-emperor-terra-cotta-warriors-tomb" },
+    { "title": "China’s First Emperor and the Terracotta Warriors: in numbers, National Museums Liverpool", "url": "https://liverpoolmuseums.org.uk/stories/chinas-first-emperor-and-terracotta-warriors-numbers" },
+    { "title": "Conservators preserve the paint layers of the Terracotta Army, Technical University of Munich", "url": "https://www.tum.de/en/news-and-events/all-news/press-releases/details/32291" },
+    { "title": "The New Face of the Terra-Cotta Warriors, Sixth Tone", "url": "https://www.sixthtone.com/news/1004855/the-new-face-of-the-terra-cotta-warriors" },
+    { "title": "Terracotta warriors and the portrait debate, University College London", "url": "https://www.ucl.ac.uk/terracotta-army/news/2014/dec/terracotta-warriors-and-portrait-debate" },
+    { "title": "Online claims revive mercury mystery around tomb of first Chinese emperor, South China Morning Post", "url": "https://scmp.com/news/china/science/article/3369469/online-claims-revive-mercury-mystery-around-tomb-first-chinese-emperor" },
+    { "title": "Terracotta Army, Wikipedia", "url": "https://en.wikipedia.org/wiki/Terracotta_Army" }
+  ]
+}

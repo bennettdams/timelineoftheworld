@@ -3,31 +3,31 @@ import { build, type Kit } from '../../scene/kit'
 import type { SurfaceLook } from '../../scene/Surface'
 import { BAR, BED, CASE, FORME, LINE, PILE, POT, ROOM, SHEET } from './story'
 
-const oak = { finish: 'wood', grain: 'v', tile: 1.25 } as const
+const oak = { material: 'oak', grain: 'v', tile: 1.25 } as const
 export const LOOKS = {
   oak: { ...oak, tint: '#a3582c' },
   walnut: { ...oak, tint: '#955032' },
   sill: { ...oak, tint: '#40696b' },
   darkOak: { ...oak, tint: '#593632' },
   pale: { ...oak, tint: '#d29954' },
-  planks: { ...oak, tint: '#ba885e' },
-  plaster: { finish: 'plaster', tile: 2.3, tint: '#e2d9be' },
-  dado: { tile: 1, tint: '#d99a6c' },
-  brick: { finish: 'brick', tile: 1.3, tint: '#cf7a5a' },
-  slate: { finish: 'slate', tile: 3, tint: '#7d7f9f' },
-  roof: { tile: 1, tint: '#c77763' },
-  sandstone: { finish: 'plaster', tile: 1, tint: '#d99a86' },
-  stone: { finish: 'plaster', tile: 1, tint: '#cbbba9' },
-  pane: { tile: 1, tint: '#a4d5e6', gloss: 0.3 },
-  iron: { finish: 'metal', tile: 1, tint: '#3c3640', gloss: 0.21 },
-  steel: { tile: 1, tint: '#b4b6c2', gloss: 0.5 },
-  copper: { finish: 'metal', tile: 1, tint: '#d5794c', gloss: 0.6 },
-  brass: { finish: 'metal', tile: 1, tint: '#ecaa4a', gloss: 0.6 },
-  lead: { tile: 1, tint: '#9b9caf', gloss: 0.45 },
-  ink: { tile: 1, tint: '#2b2530', gloss: 0.42 },
-  leather: { finish: 'clay', tile: 1, tint: '#8d5836' },
-  paper: { tile: 1, tint: '#fbedd0' },
-  parchment: { tile: 1, tint: '#e8cb98' },
+  planks: { ...oak, tile: 1.85, tint: '#bf8961' },
+  plaster: { material: 'plaster', tile: 2.3, tint: '#e2d9be' },
+  dado: { material: 'plaster', tile: 1, tint: '#d99a6c' },
+  brick: { material: 'brick', tile: 1.3, tint: '#cf7a5a' },
+  slate: { material: 'slate', tile: 3, tint: '#7d7f9f' },
+  roof: { material: 'clay', tile: 1, tint: '#c77763' },
+  sandstone: { material: 'plaster', tile: 1, tint: '#d99a86' },
+  stone: { material: 'plaster', tile: 1, tint: '#cbbba9' },
+  pane: { material: 'glass', tile: 1, tint: '#a4d5e6' },
+  iron: { material: 'iron', tile: 1, tint: '#3c3640' },
+  steel: { material: 'iron', tile: 1, tint: '#b4b6c2' },
+  copper: { material: 'bronze', tile: 1, tint: '#d5794c' },
+  brass: { material: 'bronze', tile: 1, tint: '#ecaa4a' },
+  lead: { material: 'iron', tile: 1, tint: '#9b9caf' },
+  ink: { material: 'ink', tile: 1, tint: '#2b2530' },
+  leather: { material: 'leather', tile: 1, tint: '#8d5836' },
+  paper: { material: 'paper', tile: 1, tint: '#fbedd0' },
+  parchment: { material: 'paper', tile: 1, tint: '#e8cb98' },
   rope: { tile: 1, tint: '#c9a673' },
   red: { tile: 1, tint: '#a8433a' },
   green: { tile: 1, tint: '#5f7a55' },
@@ -239,6 +239,10 @@ export const furniture = () => make((kit) => {
   kit.tube('rope', new CatmullRomCurve3([ROOM.left, ROOM.left / 2, 0, ROOM.right / 2, ROOM.right].map((at, i) => new Vector3(at, LINE.y + [0.12, 0.01, -0.02, 0.01, 0.12][i], LINE.z))), 0.022, { segments: 40, sides: 6 })
 }, 23)
 
+const centreX = (ROOM.left + ROOM.right) / 2
+const backWindows = [-2.9, 2.15]
+export const WINDOWS = { centres: backWindows.map(x => centreX + x), y: 2.21, width: 1.36, height: 1.36, depth: 0.3, crossbar: 0 }
+
 /** The room is cut open towards the viewer and has no ceiling. */
 export const room = () => make((kit) => {
   const { left, right, back, front, height } = ROOM
@@ -250,9 +254,20 @@ export const room = () => make((kit) => {
   const boards = 21
   for (let i = 0; i < boards; i++) kit.box('planks', [width / boards - 0.014, 0.07, depth + 0.24], { at: [left + (i + 0.5) * (width / boards), -0.025, centre], bevel: 0.012 })
 
-  kit.box('plaster', [width + 0.6, height, 0.3], { at: [middle, height / 2, back - 0.15], bevel: 0.01, shade: 1 })
+  const panel = (from: number, to: number, low: number, high: number) =>
+    kit.box('plaster', [to - from, high - low, WINDOWS.depth], { at: [(from + to) / 2, (low + high) / 2, back - WINDOWS.depth / 2], bevel: 0, shade: 1 })
+  const bottom = WINDOWS.y - WINDOWS.height / 2
+  const top = bottom + WINDOWS.height
+  panel(left - 0.3, right + 0.3, 0, bottom)
+  panel(left - 0.3, right + 0.3, top, height)
+  let start = left - 0.3
+  for (const x of WINDOWS.centres) {
+    panel(start, x - WINDOWS.width / 2, bottom, top)
+    start = x + WINDOWS.width / 2
+  }
+  panel(start, right + 0.3, bottom, top)
   /** Beams on a wall along x, seen from +z. */
-  const timber = (length: number, posts: number[], windows: number[], braces: [number, number][]) => {
+  const timber = (length: number, posts: number[], windows: number[], braces: [number, number][], glazed = true) => {
     for (const y of [0.12, 1.42, 3, height - 0.13]) kit.box('darkOak', [length, y === 0.12 ? 0.24 : 0.12, 0.12], { at: [0, y, 0.05], bevel: 0.015 })
     for (const x of posts) kit.box('darkOak', [0.22, height - 0.1, 0.15], { at: [x, height / 2, 0.055], bevel: 0.02 })
     for (const [x, lean] of braces) kit.box('darkOak', [0.15, 1.52, 0.09], { at: [x, 0.78, 0.05], turn: [0, 0, lean], bevel: 0.012 })
@@ -265,7 +280,7 @@ export const room = () => make((kit) => {
         const diagonal = Math.SQRT2 * (1.36 - Math.abs(offset))
         kit.box('iron', [0.014, diagonal, 0.014], { at: [x + offset / 2, 2.21 + sign * offset / 2, 0.065], turn: [0, 0, sign * Math.PI / 4], bevel: 0 })
       }
-      kit.box('pane', [1.36, 1.36, 0.04], { at: [x, 2.21, 0.03], bevel: 0, shade: 1.05 })
+      if (glazed) kit.box('pane', [1.36, 1.36, 0.04], { at: [x, 2.21, 0.03], bevel: 0, shade: 1.05 })
       for (const side of [-1, 1]) {
         kit.box('oak', [1.5, 0.1, 0.15], { at: [x, 2.21 + side * 0.7, 0.07] })
         kit.box('sill', [0.098, 1.46, 0.182], { at: [x + side * 0.714, 2.21, 0.074] })
@@ -274,7 +289,7 @@ export const room = () => make((kit) => {
       kit.box('oak', [1.4, 0.08, 0.1], { at: [x, 2.21, 0.07] })
     }
   }
-  kit.within({ at: [middle, 0, back] }, () => timber(width, [-width / 2 + 0.12, -4.15, -1.65, 0.95, 3.35, width / 2 - 0.12], [-2.9, 2.15], [[-5.2, -0.72], [-0.35, 0.72], [4.5, 0.72]]))
+  kit.within({ at: [middle, 0, back] }, () => timber(width, [-width / 2 + 0.12, -4.15, -1.65, 0.95, 3.35, width / 2 - 0.12], backWindows, [[-5.2, -0.72], [-0.35, 0.72], [4.5, 0.72]], false))
   kit.box('plaster', [0.3, height, depth], { at: [left - 0.15, height / 2, centre], bevel: 0.01, shade: 0.97 })
   kit.within({ at: [left, 0, centre], turn: [0, Math.PI / 2, 0] }, () => timber(depth, [-depth / 2 + 0.12, -1.55, 1.75, depth / 2 - 0.12], [0.1], [[-2.7, 0.72], [2.85, -0.72]]))
   kit.box('plaster', [0.3, height, depth], { at: [right + 0.15, height / 2, centre], bevel: 0.01, shade: 0.97 })

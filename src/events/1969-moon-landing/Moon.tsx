@@ -8,8 +8,8 @@ import { NOISE, noiseTexture } from '../../scene/noise'
 import { BuiltMany, Surface } from '../../scene/Surface'
 import { bumps, landscape } from '../../scene/terrain'
 
-const stone = { rock: { tint: '#77757b', tile: 1 } }
-const ground = { tint: '#acaab0', tile: 1 }
+const stone = { rock: { material: 'regolith' as const, tint: '#77757b', tile: 1 } }
+const ground = { tint: '#acaab0', tile: 1, material: 'regolith' } as const
 
 const plain = cachedModel(() => {
   const random = seeded(720)

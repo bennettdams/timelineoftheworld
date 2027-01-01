@@ -4,13 +4,13 @@ import { cachedModel } from '../../scene/model'
 import { seeded } from '../../scene/motion'
 
 export const looks = {
-  foil: { finish: 'metal', tint: '#ed972a', gloss: 0.62, tile: 1 },
-  gold: { finish: 'metal', tint: '#ffc75e', gloss: 0.48, tile: 1 },
-  black: { tint: '#20212a', gloss: 0.14, tile: 1 },
-  graphite: { tint: '#464952', gloss: 0.23, tile: 1 },
-  silver: { finish: 'metal', tint: '#aeb7bd', gloss: 0.34, tile: 1 },
-  white: { finish: 'metal', tint: '#eeeade', gloss: 0.19, tile: 1 },
-  glass: { tint: '#11283b', gloss: 0.66, tile: 1 },
+  foil: { material: 'foil' as const, tint: '#ed972a', tile: 1 },
+  gold: { material: 'bronze' as const, tint: '#ffc75e', tile: 1 },
+  black: { material: 'rubber' as const, tint: '#20212a', tile: 1 },
+  graphite: { material: 'iron' as const, tint: '#464952', tile: 1 },
+  silver: { material: 'iron' as const, tint: '#aeb7bd', tile: 1 },
+  white: { material: 'enamel' as const, tint: '#eeeade', tile: 1 },
+  glass: { material: 'glass' as const, tint: '#11283b', tile: 1 },
   blue: { tint: '#244b80', tile: 1 },
   red: { tint: '#c52b27', tile: 1 },
 } as const

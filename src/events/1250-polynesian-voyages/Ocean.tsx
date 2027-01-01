@@ -23,6 +23,8 @@ const skyVertex = /* glsl */ `
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
   }
 `
+export const MOON: [number, number, number] = [0.762, 0.111, -0.638]
+
 const noise = /* glsl */ `
   float hash(vec2 p) {
     vec3 q = fract(p.xyx * vec3(.1031,.1030,.0973));
@@ -34,7 +36,7 @@ const noise = /* glsl */ `
     f = f*f*(3.-2.*f);
     return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
   }
-  const vec3 moon = vec3(.762,.111,-.638);
+  const vec3 moon = vec3(${MOON.join(',')});
 `
 
 const skyFragment = /* glsl */ `
@@ -53,7 +55,7 @@ const skyFragment = /* glsl */ `
     float cover = smoothstep(.54,.65,billow) * smoothstep(.001,.022,h) * (1.-smoothstep(.01,.12,h)) * .54;
     sky = mix(sky,vec3(.29,.25,.46),cover);
     float r = length(d-normalize(moon));
-    sky += vec3(.68,.53,.27) * (.54*exp(-r*22.) + .3*exp(-r*60.));
+    sky += vec3(.68,.53,.27) * (.65*exp(-r*18.) + .34*exp(-r*60.));
     sky = mix(sky,vec3(1.,.96,.79),1.-smoothstep(.023,.0245,r));
     vec3 cloud = mix(vec3(.14,.20,.35),vec3(.56,.61,.72),billow);
     sky = mix(sky,cloud,clouds);
@@ -98,7 +100,7 @@ const seaFragment = /* glsl */ `
     reflected.y += (ripple-.5)*.65 + .13*sin(phase);
     reflected.xz += vec2(ripple-.5)*.39;
     float glint = length(reflected-normalize(moon));
-    sea += (1.-clouds)*vec3(1.,.78,.5)*(.35*exp(-glint*7.) + .67*(1.-smoothstep(.02,.085,glint))*(1.-far*.9));
+    sea += (1.-clouds)*mix(vec3(.86,.91,1.),vec3(1.,.71,.38),dusk)*(.44*exp(-glint*7.) + .67*(1.-smoothstep(.02,.085,glint))*(1.-far*.9));
     sea += vec3(.43,.26,.23) * exp(12.*dir.y) * (1.-clouds);
     // Long, pale breakers reveal the fixed direction of the swell.
     float stripe = smoothstep(.89,1.,swell);

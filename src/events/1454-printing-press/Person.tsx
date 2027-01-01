@@ -70,18 +70,25 @@ export function Figure({ clothes, dress, pose, position, held }: Props) {
     const stride = still ? 0 : Math.min(1, moved / Math.max(delta, 0.001) / 1.2) * Math.sin(walk.current)
     root.current!.position.set(at.x, 0, at.z)
     root.current!.rotation.y = at.yaw
-    upper.current!.rotation.x = at.lean
-    head.current!.rotation.set((at.nod ?? 0) - at.lean * 0.6, at.look ?? 0, 0)
+    // Let the shoulder of the farther-reaching hand lead the lift.
+    const [right, left] = at.hands
+    const lead = (right[0] - left[0]) * Math.sin(at.yaw) + (right[2] - left[2]) * Math.cos(at.yaw)
+    const twist = 0.294 * Math.tanh(lead * 1.45) + 0.095 * stride
+    const cant = 0.144 * Math.tanh((left[1] - right[1]) * 2) + (dress.apron ? 0.059 : -0.041)
+    upper.current!.position.x = cant * 0.26
+    upper.current!.rotation.set(at.lean, twist, cant, 'YXZ')
+    head.current!.rotation.set((at.nod ?? 0) - at.lean * 0.6, (at.look ?? 0) - twist * 0.64, -cant * 0.71)
     root.current!.updateMatrixWorld()
 
     SIDES.forEach((side, i) => {
-      legs.current[i]!.rotation.x = side * (stride * 0.43 - 0.15 - at.lean * 0.14)
+      const step = side * (stride * 0.43 - (dress.apron ? 0.211 : 0.112) - at.lean * 0.21)
+      const leg = legs.current[i]!
+      leg.rotation.set(step, side * 0.2, side * (dress.apron ? 0.108 : 0.05), 'YXZ')
+      leg.scale.y = 1 / Math.cos(step)
       const { target, shoulder, line, elbow, pole, turn } = v
       root.current!.worldToLocal(target.set(...at.hands[i]))
-      const sin = Math.sin(at.lean)
-      const cos = Math.cos(at.lean)
-      const rise = SHOULDER[1] - HIP
-      shoulder.set(side * SHOULDER[0], HIP + rise * cos, rise * sin)
+      shoulder.set(side * SHOULDER[0], SHOULDER[1] - HIP, 0)
+        .applyQuaternion(upper.current!.quaternion).add(upper.current!.position)
       line.subVectors(target, shoulder)
       const reach = line.length()
       const bone = Math.max(BONE, reach / 1.96)

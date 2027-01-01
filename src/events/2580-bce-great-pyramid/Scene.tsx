@@ -1,12 +1,34 @@
+import { Glow } from '../../scene/Glow'
 import { useFrame } from '@react-three/fiber'
 import { useRef, useState, type RefObject } from 'react'
 import type { Group, TubeGeometry } from 'three'
 import { ramp, usePlaying } from '../../scene/motion'
 import { Paint, Part } from '../../scene/Part'
+import { block, lighting } from '../../scene/lighting'
 import { SceneFrame } from '../../scene/SceneFrame'
 import { Built, Contact } from '../../scene/Surface'
 import type { SceneProps } from '../../scene/types'
 import { floor, looks, pyramid, routes } from './model'
+
+// The front half of the plateau returns light only when it is on display.
+function plateau(closed: boolean) {
+  const scale = closed ? 0.78 : 1
+  const y = closed ? 0.94 : 0
+  const w = 5.59 * scale
+  return lighting({
+    // Keep the display plane below the lowest probe, including the normal offset.
+    center: [0, closed ? 3.8 : 3.1, 0], size: [16, closed ? 7 : 8.6, 16], capture: [0, 1.8, 3], sky: '#acd7ff',
+    sun: { from: [-1.15, 0.92, 0.32], color: '#ffe4b2', strength: 3.85 },
+    reflectors: [
+      block([-w, y - 1.75 * scale, -w], [w, y, closed ? w : 0], looks.sand.tint),
+      ...[0, 1, 2, 3].map(i => {
+        const half = (4 - i) * scale
+        return block([-half, y + i * 1.35 * scale, -half], [half, y + (i + 1) * 1.35 * scale, closed ? half : 0], looks.casing.tint)
+      }),
+    ],
+  })
+}
+const cutaway = plateau(false), whole = plateau(true)
 
 export default function Scene(props: SceneProps) {
   const [playing, setPlaying] = usePlaying()
@@ -31,8 +53,9 @@ export default function Scene(props: SceneProps) {
     <SceneFrame
       {...props}
       camera={{ position: [-7.8, 6.4, 17.4], target: [0, 1.4, 0], minDistance: 8, maxDistance: 32, lowest: 0.02 }}
-      sun={{ from: [-0.85, 1, 0.55], color: '#ffe6c3', strength: 2.85 }}
-      haze={{ color: '#b5dbde', near: 21, far: 46 }}
+      lighting={exterior ? whole : cutaway}
+      fill={<hemisphereLight args={['#c7e4ff', '#ffcf9c', 1.05]} />}
+      haze={{ color: '#d3e6dc', zenith: '#78baea', near: 21, far: 46 }}
       shadowSize={9}
       step={step}
       position={position}
@@ -141,7 +164,8 @@ function Trace({ step, position, playing, onStep, onEnd }: TraceProps) {
           <sphereGeometry args={[0.09, 16, 12]} />
           <meshBasicMaterial color="#fff4a8" />
         </mesh>
-        <pointLight color="#ffae37" distance={1.1} intensity={0.65} />
+        <Glow at={[0, 0, 0.06]} size={1.1} color="#ffb535" opacity={0.78} />
+        <pointLight color="#ffaf38" distance={1.6} intensity={0.85} />
       </group>
     </>
   )

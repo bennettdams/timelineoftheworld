@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Vector3, type DirectionalLight } from 'three'
 import { cachedModel } from '../../scene/model'
-import { ramp, usePlaying } from '../../scene/motion'
+import { usePlaying } from '../../scene/motion'
 import { placed, Trees } from '../../scene/nature'
 import { Part } from '../../scene/Part'
 import { SceneFrame } from '../../scene/SceneFrame'
@@ -10,6 +10,7 @@ import { Built, Contact } from '../../scene/Surface'
 import type { SceneProps } from '../../scene/types'
 import { Caesar } from './Caesar'
 import { ELBOW, HEAD, heads, senator, SHOULDER, WRIST } from './figure'
+import { HallLight, hallPhase, senateLight } from './HallLight'
 import { Figures } from './Figures'
 import { CHAIR, hall, LOOKS, outside, pedestal, STATUE } from './hall'
 import { COMPANIONS, CONSPIRATORS, OPENING, secondsAt, SENATORS, STEP_SECONDS, viewAt } from './story'
@@ -36,7 +37,9 @@ export default function Scene(props: SceneProps) {
     <SceneFrame
       {...props}
       camera={CAMERA}
-      sun={{ from: [-8.55 / 22, 1, 18.5 / 22], color: '#ffe1b3', strength: 2.12, ref: sun }}
+      lighting={senateLight}
+      sunRef={sun}
+      phase={() => hallPhase(position.current)}
       fill={<HallLight position={position} sun={sun} />}
       haze={{ color: '#c2c7ee', near: 24, far: 53 }}
       shadowSize={11}
@@ -68,40 +71,6 @@ export default function Scene(props: SceneProps) {
       <Part id="antony"><Figures people={COMPANIONS} position={position} /></Part>
     </SceneFrame>
   )
-}
-
-/** The cutaway omits the roof. Its edge and rafters still shade the rear
- * benches. The same clock drives the sunlight, including when scrubbing. */
-function HallLight({ position, sun }: { position: RefObject<number>; sun: RefObject<DirectionalLight | null> }) {
-  useFrame(() => {
-    if (!sun.current) return
-    const t = secondsAt(position.current)
-    const morning = ramp(t, 0, 22)
-    const cloud = ramp(t, 32, 45) - ramp(t, 56, 73)
-    sun.current.position.set(-8.55 + morning * 1.35, 23, 18.5 - morning * 3.8)
-    sun.current.intensity = 2.12 + 0.31 * morning - 1.02 * cloud
-  })
-
-  return <>
-    <hemisphereLight args={['#99b4ff', '#cbc2ef', 1.44]} />
-    <directionalLight position={[2, 2, -5]} intensity={0.91} color="#ffddaa" />
-    <directionalLight position={[-2, -3, 2]} intensity={0.41} color="#ffac74" />
-    {/* Warm spill from the marble around the chair and the high clerestory. */}
-    <pointLight position={[-4.88, 2.62, 1.74]} color="#ffcb8b" intensity={6.3} distance={7} />
-    <pointLight position={[-4, 4.9, -3.1]} color="#ffdaac" intensity={10} distance={10} />
-    <group position-y={6.7}>
-      <mesh position={[-2.65, 0, 9.73]} rotation-y={0.063} castShadow raycast={() => null}>
-        <boxGeometry args={[17, 0.12, 2.85]} />
-        <meshBasicMaterial colorWrite={false} depthWrite={false} />
-      </mesh>
-      {[-8, -4, 0, 4, 8].map(x => (
-        <mesh key={x} position={[x, 0, -3.75]} rotation-y={-0.31} castShadow raycast={() => null}>
-          <boxGeometry args={[2.38, 0.12, 6.1]} />
-          <meshBasicMaterial colorWrite={false} depthWrite={false} />
-        </mesh>
-      ))}
-    </group>
-  </>
 }
 
 type ClockProps = { position: RefObject<number>; running: boolean; step: number; onStep: (step: number) => void; onEnd: () => void }
@@ -155,7 +124,7 @@ const buildRome = cachedModel(() => ({
   trees: Array.from({ length: 14 }, (_, i) => placed(20.5 + Math.floor(i / 2) * 4.4, -0.5, i % 2 ? -11 : -6.4, i * 1.3, 0.92 + (i % 3) * 0.1)),
 }))
 
-const STONE = { tile: 0.9, tint: '#ffe9cf' } as const
+const STONE = { material: 'marble', tile: 0.9, tint: '#ffe9cf' } as const
 
 function Rome() {
   const rome = useMemo(buildRome, [])
@@ -163,7 +132,9 @@ function Rome() {
   const portrait = useMemo(heads, [])[0]
   return (
     <>
-      <Built parts={rome.outside} looks={LOOKS} />
+      {rome.outside.map(part => (
+        <Built key={part.name} parts={[part]} looks={LOOKS} receiveShadow={part.name !== 'ground'} />
+      ))}
       <Trees copies={rome.trees} />
       <Part id="hall" hotspot labelAt={[1, 5.6, -5.6]}><Built parts={rome.hall} looks={LOOKS} /></Part>
       <Contact at={[CHAIR.x, 0.107, CHAIR.z]} size={[1.46, 1.4]} opacity={0.75} />

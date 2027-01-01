@@ -15,9 +15,9 @@ export function placed(x: number, y: number, z: number, turn = 0, size: number |
 }
 
 const grove = {
-  bark: { finish: 'wood', tile: 1, tint: '#865338' },
-  leaves: { finish: 'plaster', tile: 2, tint: '#95a54f' },
-  tips: { finish: 'plaster', tile: 1.5, tint: '#bfbe59' },
+  bark: { material: 'oak', tile: 1, tint: '#865338' },
+  leaves: { tile: 2, tint: '#95a54f' },
+  tips: { tile: 1.5, tint: '#bfbe59' },
 } as const
 
 /** Rounded clusters of foliage leave the silhouette legible at timeline scale. */

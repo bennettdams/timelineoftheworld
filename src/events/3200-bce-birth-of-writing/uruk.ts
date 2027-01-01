@@ -1,14 +1,17 @@
 import { CatmullRomCurve3, DoubleSide, PlaneGeometry, Vector3 } from 'three'
+import { chest, reach, sculptParts, stance, wrapSkirt } from '../../scene/sculpt'
 import { carvedHead } from '../../scene/character'
 import { build, type Kit, type Vec } from '../../scene/kit'
 import { cachedModel } from '../../scene/model'
 import { seeded } from '../../scene/motion'
 
-const plaster = (tint: string) => ({ tint, tile: 2, finish: 'plaster' } as const)
+const plaster = (tint: string) => ({ tint, tile: 2, material: 'plaster' } as const)
 export const city = {
-  sand: plaster('#dbac70'), mud: plaster('#c98952'), shade: plaster('#72442c'),
-  white: plaster('#ffebc1'), brick: plaster('#b26741'), wood: plaster('#6d4228'),
+  sand: plaster('#dbac70'), mud: { tint: '#c98952', tile: 2, material: 'clay' as const }, shade: plaster('#72442c'),
+  white: plaster('#ffebc1'), brick: plaster('#b26741'), wood: { tint: '#6d4228', tile: 2, material: 'oak' as const },
   leaves: { tint: '#587638', tile: 1, side: DoubleSide }, tips: { tint: '#91a34c', tile: 1, side: DoubleSide },
+  linen: { tint: '#ffe0a6', tile: 0.24, material: 'linen' as const },
+  sash: { tint: '#a74b29', tile: 0.23, material: 'linen' as const },
   hair: { tint: '#322220', tile: 1 }, skin: { tint: '#a75233', tile: 1 }, gold: plaster('#f4b545'),
 }
 type City = Kit<keyof typeof city>
@@ -48,20 +51,26 @@ function palm(k: City) {
 
 // A carrier holds a shallow bowl at the waist.
 function carrier(k: City) {
-  for (const side of [-1, 1]) {
-    k.drum('skin', 0.096, 0.069, 0.56, { at: [side * 0.123, 0.31, side * 0.07], turn: [-side * 0.25, 0, 0] })
-    k.box('skin', [0.17, 0.13, 0.27], { at: [side * 0.123, 0.067, side * 0.15 + 0.06], bevel: 0.05 })
-    k.tube('skin', new CatmullRomCurve3([new Vector3(side * 0.21, 1.12, 0), new Vector3(side * 0.33, 0.86, 0.07), new Vector3(side * 0.25, 1, 0.42)]), 0.077, { segments: 8 })
-    k.ball('skin', 0.093, { at: [side * 0.25, 1, 0.42] })
-    k.ball('skin', 0.046, { at: [side * 0.23, 1.08, 0.43] })
-  }
-  k.drum('skin', 0.279, 0.19, 0.46, { at: [0, 0.94, 0], scale: [1, 1, 0.63], bevel: 0.065 })
-  k.drum('skin', 0.12, 0.136, 0.21, { at: [0, 1.21, 0] })
-  k.drum('white', 0.22, 0.33, 0.53, { at: [0, 0.56, 0], scale: [1, 1, 0.82] })
-  k.drum('brick', 0.238, 0.254, 0.09, { at: [0, 0.76, 0], scale: [1, 1, 0.82] })
-  k.drum('mud', 0.336, 0.171, 0.224, { at: [0, 1.04, 0.41] })
-  k.ball('gold', 0.309, { at: [0, 1.15, 0.41], scale: [1, 0.3, 1] })
-  k.within({ at: [0, 1.44, 0], turn: [0.12, 0, 0] }, () => carvedHead(k, 'skin', 'hair', 'square'))
+  // The farther arm cradles the foot of the bowl. The near thumb hooks the rim.
+  stance(k, 'skin', 0.145, 0.175, 0.045)
+  wrapSkirt(k, 'linen', 'sash', 0.175, 0.265)
+  k.within({ at: [-0.052, -0.035, 0.075], turn: [-0.1, 0.16, -0.08] }, () => {
+    k.shape('skin', chest(), { shade: 1 })
+    k.within({ at: [0, 1.412, 0.043], turn: [0.19, -0.39, 0.045] }, () => carvedHead(k, 'skin', 'hair', 'square'))
+  })
+  reach(k, 'skin', -1, [-0.207, 1.08, 0.003], [-0.351, 0.826, 0.111], [-0.145, 0.89, 0.411], true, -0.32)
+  reach(k, 'skin', 1, [0.274, 1.04, -0.052], [0.396, 0.836, 0.132], [0.33, 1.032, 0.422], false, -0.82)
+  k.within({ at: [0.038, 0.929, 0.416] }, () => {
+    k.lathe('mud', [[0, 0], [0.16, 0], [0.183, 0.014], [0.238, 0.058], [0.298, 0.132],
+      [0.319, 0.18], [0.334, 0.196], [0.333, 0.21], [0.306, 0.212], [0.289, 0.176]], { segments: 36 })
+    k.ball('gold', 0.307, { at: [0, 0.188, 0], scale: [1, 0.31, 1], segments: 24 })
+    const rand = seeded(314)
+    for (let i = 0; i < 80; i++) {
+      const r = Math.sqrt(rand()) * 0.288, a = i * 2.4
+      k.ball('gold', 0.014, { at: [r * Math.sin(a), 0.188 + 0.092 * Math.sqrt(1 - (r / 0.307) ** 2), r * Math.cos(a)],
+        turn: [0, rand() * 3, 0.35], scale: [1.64, 0.74, 0.84], segments: 8, shade: 0.78 + 0.42 * rand() })
+    }
+  })
 }
 
 function streets(k: City) {
@@ -86,5 +95,5 @@ function streets(k: City) {
 
 export const palms: Vec[] = [[-11.25, 0, -7.7], [-14.2, 0, -10.2], [7, 0, -11.2], [9.4, 0, -9], [3.7, 0, -16.3]]
 export const uruk = cachedModel(() => ({
-  streets: build(city, streets), palm: build(city, palm), temple: build(city, shrine), carrier: build(city, carrier),
+  streets: build(city, streets), palm: build(city, palm), temple: build(city, shrine), carrier: sculptParts(build(city, carrier)),
 }))

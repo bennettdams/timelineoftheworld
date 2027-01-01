@@ -8,6 +8,9 @@ import { SelectionContext } from './Part'
 import { ScenePoster } from './SceneMessage'
 import { StepPlayer, type StepPlayerProps } from './StepPlayer'
 import { PosterExport } from './PosterExport'
+import { Daylight } from './Daylight'
+import type { Lighting } from './lighting'
+import { Reflections } from './Materials'
 import { Sky } from './Sky'
 import type { SceneProps } from './types'
 
@@ -23,9 +26,12 @@ type Props = SceneProps & Omit<StepPlayerProps, 'steps'> & {
     lowest?: number
     fov?: number
   }
-  sun: { from: Vector; color: string; strength: number; ref?: RefObject<DirectionalLight | null> }
-  /** Override the sky and bounced light for interiors. */
-  fill?: ReactNode
+  lighting: Lighting
+  sunRef?: RefObject<DirectionalLight | null>
+  /** Continuous index into the direct and indirect lighting phases. */
+  phase?: () => number
+  /** Low-frequency fill beyond the probe volume and local lights. */
+  fill: ReactNode
   /** Distant things fade into this colour. */
   haze: { color: string; near: number; far: number; zenith?: string }
   /** Size of the area that receives shadows, and its centre. */
@@ -42,7 +48,11 @@ type Props = SceneProps & Omit<StepPlayerProps, 'steps'> & {
 
 /** The canvas, camera, light and controls that all scenes share. */
 export function SceneFrame(props: Props) {
-  const { details, selectedId, onSelect, camera, sun, haze, shadowSize, shadowCenter = [0, 0, 0], step, playing, notice, tools, overlay, children } = props
+  const { details, selectedId, onSelect, camera, lighting, haze, shadowSize, shadowCenter = [0, 0, 0], step, playing, notice, tools, overlay, children } = props
+  const { sun } = lighting
+  const reflections = useMemo(() => lighting.reflections(), [lighting])
+  const localSun = useRef<DirectionalLight>(null)
+  const sunRef = props.sunRef ?? localSun
   const [sunTarget] = useState(() => new Object3D())
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
@@ -113,28 +123,28 @@ export function SceneFrame(props: Props) {
           <SelectionContext value={{ titles, selectedId, hoveredId, onSelect: inspect, onHover: setHoveredId, hotspots }}>
             <CameraRig {...camera} haze={haze} />
             <Sky horizon={haze.color} zenith={haze.zenith} />
-            {props.fill ?? <>
-              <hemisphereLight args={['#cedbff', '#f4c6cf', 1.48]} />
-              <directionalLight position={[2, 4, -5]} intensity={0.88} color="#ffe7c2" />
-            </>}
             <primitive object={sunTarget} position={shadowCenter} />
             <directionalLight
-              ref={sun.ref}
+              ref={sunRef}
               target={sunTarget}
               position={[shadowCenter[0] + sun.from[0] * shadowSize * 2, shadowCenter[1] + sun.from[1] * shadowSize * 2, shadowCenter[2] + sun.from[2] * shadowSize * 2]}
               intensity={sun.strength}
               color={sun.color}
               castShadow
               shadow-mapSize={fine ? [1536, 1536] : [1024, 1024]}
-              shadow-normalBias={shadowSize * 0.0016}
-              shadow-radius={4}
+              shadow-normalBias={shadowSize * 0.0008}
+              shadow-radius={2.3}
             >
               <orthographicCamera
                 attach="shadow-camera"
                 args={[-shadowSize, shadowSize, shadowSize, -shadowSize, 0.1, shadowSize * 5]}
               />
             </directionalLight>
-            {children}
+            <Reflections value={reflections}>
+              {children}
+            </Reflections>
+            <Daylight lighting={lighting} sunRef={sunRef} phase={props.phase} distance={shadowSize * 2} />
+            {props.fill}
             {showMarkers && <ProjectHotspots layer={layer} />}
             {import.meta.env.DEV && new URLSearchParams(location.search).has('poster') && <PosterExport />}
             {!ready && <Ready onReady={setReady} />}
